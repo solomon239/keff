@@ -1,0 +1,14 @@
+build/
+build-*/
+cmake-build-*/
+installer/Output/
+installer/data/
+packaging/Output/
+__pycache__/
+*.pyc
+*.kfr
+.vs/
+.vscode/
+.idea/
+*.user
+CMakeLists.txt.user
