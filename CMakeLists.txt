@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 3.21)
+project(KEFF VERSION 0.5.1 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC OFF)
+if(MSVC)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
+endif()
+set(CMAKE_INCLUDE_CURRENT_DIR ON)
+
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets OpenGLWidgets Concurrent)
+find_package(OpenMP)
+find_package(HDF5 CONFIG QUIET COMPONENTS C)
+if(NOT HDF5_FOUND)
+    find_package(HDF5 REQUIRED COMPONENTS C)
+endif()
+if(TARGET hdf5::hdf5-shared)
+    set(KEFF_HDF5_TARGET hdf5::hdf5-shared)
+elseif(TARGET hdf5::hdf5)
+    set(KEFF_HDF5_TARGET hdf5::hdf5)
+elseif(TARGET HDF5::HDF5)
+    set(KEFF_HDF5_TARGET HDF5::HDF5)
+endif()
+
+file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS
+    src/geometry/*.cpp src/model/*.cpp src/data/*.cpp src/transport/*.cpp)
+
+file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS src/app/*.cpp src/gl/*.cpp)
+
+set(APP_ICON_RC "")
+if(WIN32)
+endif()
