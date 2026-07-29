@@ -28,8 +28,25 @@ endif()
 file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS
     src/geometry/*.cpp src/model/*.cpp src/data/*.cpp src/transport/*.cpp)
 
+add_library(keffcore STATIC ${CORE_SOURCES})
+target_include_directories(keffcore PUBLIC src)
+target_link_libraries(keffcore PUBLIC Qt6::Core Qt6::Gui)
+if(KEFF_HDF5_TARGET)
+    target_link_libraries(keffcore PUBLIC ${KEFF_HDF5_TARGET})
+else()
+    target_include_directories(keffcore PUBLIC ${HDF5_INCLUDE_DIRS})
+    target_link_libraries(keffcore PUBLIC ${HDF5_LIBRARIES})
+endif()
+if(OpenMP_CXX_FOUND)
+    target_link_libraries(keffcore PUBLIC OpenMP::OpenMP_CXX)
+endif()
+
 file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS src/app/*.cpp src/gl/*.cpp)
 
 set(APP_ICON_RC "")
 if(WIN32)
+endif()
+
+if(MSVC)
+    target_compile_options(keffcore PRIVATE /W3 /permissive- /utf-8)
 endif()
