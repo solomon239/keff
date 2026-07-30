@@ -1,0 +1,23 @@
+function(keff_program name library)
+    add_executable(${name} tests/${name}.cpp ${ARGN})
+    target_link_libraries(${name} PRIVATE ${library})
+endfunction()
+
+keff_program(geometry_test keffcore)
+
+add_test(NAME geometry COMMAND geometry_test)
+find_program(XVFB_RUN xvfb-run)
+set(GL_TEST_RUNNER "")
+if(XVFB_RUN)
+    set(GL_TEST_RUNNER ${XVFB_RUN} -a -s "-screen 0 1920x1080x24")
+endif()
+
+get_property(keff_tests DIRECTORY PROPERTY TESTS)
+set_tests_properties(${keff_tests} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+if(XVFB_RUN)
+    
+endif()
+
+if(NOT DEFINED ENV{KEFF_TEST_DATA})
+    
+endif()
