@@ -1,0 +1,36 @@
+name: Linux build and tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the toolchain
+        run: bash tools/setup_linux.sh
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Run the tests that need no nuclear data
+        run: ctest --test-dir build --output-on-failure --timeout 300
+
+      - name: Fetch nuclear data
+        run: bash tools/fetch_test_data.sh "$RUNNER_TEMP/nd"
+
+      - name: Run the data-dependent tests
+        env:
+          KEFF_TEST_DATA: ${{ runner.temp }}/nd/v71/h5_files
+          KEFF_TEST_PHOTON: ${{ runner.temp }}/nd/v71/h5_files/photon
+        run: |
+          cmake -S . -B build -DKEFF_BUILD_TESTS=ON
+          ctest --test-dir build --output-on-failure --timeout 900 -R "electron|ion|reaction|rutherford|tutorial_solutions|ui_tutorial|ui_electron|verification"
