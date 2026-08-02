@@ -1,0 +1,84 @@
+name: Windows build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: 6.7.3
+          host: windows
+          target: desktop
+          arch: win64_msvc2019_64
+          cache: true
+
+      - name: Set up the Visual C++ environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Install HDF5
+        run: |
+          vcpkg install hdf5:x64-windows
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg install failed" }
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" `
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            -DVCPKG_TARGET_TRIPLET=x64-windows
+          if ($LASTEXITCODE -ne 0) { throw "configure failed" }
+
+      - name: Build the application and the portable tests
+        run: |
+          cmake --build build --target keff geometry_test model_test reactor_test
+          if ($LASTEXITCODE -ne 0) { throw "build failed" }
+
+      - name: Run the portable tests
+        run: |
+          $env:PATH = "$PWD/build;$env:QT_ROOT_DIR/bin;$env:PATH"
+          ./build/geometry_test.exe
+          if ($LASTEXITCODE -ne 0) { throw "geometry_test failed" }
+          ./build/model_test.exe
+          if ($LASTEXITCODE -ne 0) { throw "model_test failed" }
+          $env:QT_QPA_PLATFORM = "offscreen"
+          ./build/reactor_test.exe
+          if ($LASTEXITCODE -ne 0) { throw "reactor_test failed" }
+
+      - name: Collect the runnable folder
+        run: |
+          New-Item -ItemType Directory -Force -Path build/Release | Out-Null
+          Copy-Item build/keff.exe build/Release -Force
+          Get-ChildItem build/*.dll | ForEach-Object { Copy-Item $_.FullName build/Release -Force }
+          & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-translations --no-system-d3d-compiler --no-opengl-sw build/Release/keff.exe
+          if ($LASTEXITCODE -ne 0) { throw "windeployqt failed" }
+
+      - name: Build the MSIX package
+        run: |
+          ./packaging/build_msix.ps1 -IdentityName "KEFF.Placeholder" -Publisher "CN=KEFF" -PublisherDisplayName "KEFF" -TestSign
+          if ($LASTEXITCODE -ne 0) { throw "msix packaging failed" }
+
+      - name: Upload the MSIX package
+        uses: actions/upload-artifact@v4
+        with:
+          name: KEFF-msix
+          path: packaging/Output/*.msix
+
+      - name: Upload the runnable folder
+        uses: actions/upload-artifact@v4
+        with:
+          name: KEFF-windows
+          path: build/Release
