@@ -1,0 +1,11 @@
+<RCC>
+    <qresource prefix="/data">
+        <file alias="elements.json">data/elements.json</file>
+        <file alias="natural_abundances.json">data/natural_abundances.json</file>
+        <file alias="atomic_masses.json">data/atomic_masses.json</file>
+        <file alias="half_life.json">data/half_life.json</file>
+        <file alias="material_presets.json">data/material_presets.json</file>
+        <file alias="icrp116/neutrons.txt">data/icrp116/neutrons.txt</file>
+        <file alias="icrp116/photons.txt">data/icrp116/photons.txt</file>
+    </qresource>
+</RCC>

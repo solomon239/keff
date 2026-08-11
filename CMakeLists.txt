@@ -28,7 +28,8 @@ endif()
 file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS
     src/geometry/*.cpp src/model/*.cpp src/data/*.cpp src/transport/*.cpp)
 
-add_library(keffcore STATIC ${CORE_SOURCES})
+add_library(keffcore STATIC ${CORE_SOURCES}
+    resources/keff.qrc)
 target_include_directories(keffcore PUBLIC src)
 target_link_libraries(keffcore PUBLIC Qt6::Core Qt6::Gui)
 if(KEFF_HDF5_TARGET)
