@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="data/decay/decay_chain.xml">../data/decay/decay_chain.xml</file>
+    </qresource>
+</RCC>
