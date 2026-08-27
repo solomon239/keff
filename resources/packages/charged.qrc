@@ -1,0 +1,12 @@
+<RCC>
+    <qresource prefix="/charged">
+        <file alias="pstar.json">../data/charged/pstar.json</file>
+        <file alias="astar.json">../data/charged/astar.json</file>
+        <file alias="estar_total.json">../data/charged/estar_total.json</file>
+        <file alias="ion_parameters.json">../data/charged/ion_parameters.json</file>
+        <file alias="reactions_alpha.json">../data/charged/reactions_alpha.json</file>
+        <file alias="reactions_proton.json">../data/charged/reactions_proton.json</file>
+        <file alias="hanson_19um.ascii">../data/charged/hanson_19um.ascii</file>
+        <file alias="berger_530um.ascii">../data/charged/berger_530um.ascii</file>
+    </qresource>
+</RCC>
