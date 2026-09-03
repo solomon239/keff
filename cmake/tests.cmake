@@ -4,9 +4,11 @@ function(keff_program name library)
 endfunction()
 
 keff_program(geometry_test keffcore)
+keff_program(model_test keffcore)
 keff_program(transport_test keffcore)
 
 add_test(NAME geometry COMMAND geometry_test)
+add_test(NAME model COMMAND model_test)
 add_test(NAME transport COMMAND transport_test)
 find_program(XVFB_RUN xvfb-run)
 set(GL_TEST_RUNNER "")
