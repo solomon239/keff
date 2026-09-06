@@ -6,6 +6,7 @@ endfunction()
 keff_program(geometry_test keffcore)
 keff_program(model_test keffcore)
 keff_program(nuclide_probe keffcore)
+keff_program(benchmark keffcore)
 keff_program(transport_test keffcore)
 
 add_test(NAME geometry COMMAND geometry_test)
