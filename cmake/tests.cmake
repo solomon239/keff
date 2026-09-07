@@ -8,6 +8,7 @@ keff_program(model_test keffcore)
 keff_program(nuclide_probe keffcore)
 keff_program(benchmark keffcore)
 keff_program(transport_test keffcore)
+keff_program(keff_case keffcore)
 
 add_test(NAME geometry COMMAND geometry_test)
 add_test(NAME model COMMAND model_test)
