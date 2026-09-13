@@ -50,7 +50,12 @@ set(APP_ICON_RC "")
 if(WIN32)
 endif()
 
+add_library(keffapp STATIC ${APP_SOURCES})
+target_include_directories(keffapp PUBLIC src)
+target_link_libraries(keffapp PUBLIC keffcore Qt6::Widgets Qt6::OpenGLWidgets Qt6::Concurrent)
+
 if(MSVC)
+    target_compile_options(keffapp PRIVATE /W3 /permissive- /utf-8)
     target_compile_options(keffcore PRIVATE /W3 /permissive- /utf-8)
 endif()
 

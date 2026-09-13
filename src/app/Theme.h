@@ -1,0 +1,36 @@
+#pragma once
+
+#include <QColor>
+#include <QString>
+#include <QStringList>
+
+class QApplication;
+
+namespace keff::theme {
+
+struct Palette {
+    QColor window{0x2b, 0x2b, 0x2b};
+    QColor panel{0x33, 0x33, 0x33};
+    QColor panelRaised{0x3f, 0x3f, 0x41};
+    QColor field{0x23, 0x23, 0x23};
+    QColor border{0x4d, 0x4d, 0x4d};
+    QColor text{0xe6, 0xe6, 0xe6};
+    QColor textMuted{0xa3, 0xa3, 0xa3};
+    QColor accent{0x2f, 0x86, 0xd6};
+    QColor accentSoft{0x2a, 0x4d, 0x70};
+    QColor warning{0xff, 0xb7, 0x1b};
+    QColor danger{0xe5, 0x53, 0x4b};
+    QColor success{0x5b, 0xb9, 0x74};
+    QColor selection{0xff, 0xb7, 0x1b};
+    QColor viewportTop{0x44, 0x47, 0x4c};
+    QColor viewportBottom{0x1c, 0x1d, 0x1f};
+};
+
+QString fontFamily();
+QStringList fontFamilies();
+
+const Palette& palette();
+void apply(QApplication& app);
+QString styleSheet();
+
+}
