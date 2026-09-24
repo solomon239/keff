@@ -1,0 +1,200 @@
+{
+ "id": "critical",
+ "title": "Criticality experiment: critical size of a bare HEU sphere",
+ "audience": "researchers",
+ "summary": "Build a bare highly enriched uranium sphere, find its multiplication factor, judge convergence, estimate the critical radius and compare with a reference and with OpenMC.",
+ "minutes": 30,
+ "data": "A neutron data library (ENDF/B-VII.1 or VIII.0 HDF5) with U234, U235 and U238. The run takes about 7 s on two cores.",
+ "solution": ":/tutorials/solutions/critical.kfs",
+ "goals": [
+  "Model a bare metal sphere from isotopic weight fractions.",
+  "Choose particles per batch, batches and inactive batches and justify them with the entropy and k plots.",
+  "Read the three k estimators, the combined k and its uncertainty.",
+  "Estimate the critical radius from two more radii.",
+  "Compare KEFF with a reference value and with OpenMC on the same model."
+ ],
+ "steps": [
+  {
+   "id": "new",
+   "title": "Start an eigenvalue project",
+   "page": "",
+   "instruction": "Create a new project (Ctrl+N) and choose the Eigenvalue (criticality) simulation type.",
+   "why": "Eigenvalue mode runs generations of fission neutrons and reports k-effective. Steady-state and transient modes use a fixed source and cannot give k.",
+   "check": {
+    "type": "project",
+    "path": "mode",
+    "op": "eq",
+    "value": "eigenvalue"
+   }
+  },
+  {
+   "id": "sphere",
+   "title": "Add the sphere",
+   "page": "Build",
+   "target": "panel_left",
+   "instruction": "From the Shapes panel add a Sphere. In the properties panel set Radius to 8.7407 cm. Rename it Fuel sphere.",
+   "why": "8.7407 cm is the bare radius of the reference model for which the reference k is quoted. The origin is at the sphere's bottom, so the position does not matter for a single body in vacuum.",
+   "hint": "Check the length unit box in the toolbar says cm before typing the radius.",
+   "check": {
+    "type": "body",
+    "where": [
+     {
+      "path": "primitive",
+      "op": "eq",
+      "value": "sphere"
+     },
+     {
+      "path": "params.0",
+      "op": "approx",
+      "value": 8.7407,
+      "tol": 0.0005
+     }
+    ]
+   }
+  },
+  {
+   "id": "material",
+   "title": "Enter the HEU composition",
+   "page": "Build",
+   "target": "panel_props",
+   "instruction": "Select the sphere and set its material to isotopes, percent by weight: U235 93.71, U238 5.27, U234 1.02, density 18.74 g/cm3.",
+   "why": "The reference composition is given in weight percent. Entering it as atom percent changes the atom densities by about one percent of a percent, enough to bias k by a few pcm.",
+   "hint": "Switch the percent mode to Weight before typing the percentages.",
+   "check": {
+    "type": "body",
+    "where": [
+     {
+      "path": "primitive",
+      "op": "eq",
+      "value": "sphere"
+     },
+     {
+      "path": "material.percent_mode",
+      "op": "eq",
+      "value": "weight"
+     },
+     {
+      "path": "material.density",
+      "op": "approx",
+      "value": 18.74,
+      "tol": 0.001
+     },
+     {
+      "path": "material.components",
+      "op": "contains",
+      "value": "U235"
+     },
+     {
+      "path": "material.components",
+      "op": "contains",
+      "value": "U234"
+     }
+    ]
+   }
+  },
+  {
+   "id": "statistics",
+   "title": "Set the statistics",
+   "page": "Setup",
+   "target": "setup_particles",
+   "instruction": "Set 10000 particles per batch, 150 batches and 40 inactive batches.",
+   "why": "10000 neutrons per batch keeps batch-to-batch correlation small. The first batches start from a flat guess of the fission source, so they are discarded. 110 active batches of 10000 give 70 pcm in this model, adequate for a comparison at the 100 pcm level.",
+   "hint": "Number of batches is the total including the inactive ones.",
+   "check": {
+    "type": "all",
+    "of": [
+     {
+      "type": "project",
+      "path": "settings.particles",
+      "op": "ge",
+      "value": 10000
+     },
+     {
+      "type": "project",
+      "path": "settings.batches",
+      "op": "ge",
+      "value": 150
+     },
+     {
+      "type": "project",
+      "path": "settings.inactive",
+      "op": "ge",
+      "value": 40
+     }
+    ]
+   }
+  },
+  {
+   "id": "tally",
+   "title": "Add a fission-rate result",
+   "page": "Setup",
+   "target": "setup_tallyEditor",
+   "instruction": "In Results to collect select Add Result. Set Quantity to Fission rate, Particles to Neutron only, and Grid cells to 20.",
+   "why": "A fission-rate map is a second check on the source distribution: for a bare sphere it should be smooth and peak at the centre.",
+   "check": {
+    "type": "tally",
+    "where": [
+     {
+      "path": "score",
+      "op": "eq",
+      "value": "fission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "check",
+   "title": "Check and run",
+   "page": "Run",
+   "target": "runSimulation",
+   "instruction": "Select Run Check, then Run Simulation. The run takes about 7 s here.",
+   "why": "The check catches missing materials and nuclides absent from the library before computing time is spent.",
+   "check": {
+    "type": "results"
+   }
+  },
+  {
+   "id": "estimators",
+   "title": "Read k and its uncertainty",
+   "page": "Results",
+   "instruction": "Record the combined k-effective and its standard deviation. The reference run gave k = 0.99930 ± 0.00070 (combined). The collision, absorption and track-length estimators were 0.99870, 1.00028 and 0.99867.",
+   "why": "The three estimators use the same neutrons but different scoring, so they agree within their own uncertainties when the source is converged. A combined k from estimators that disagree by several sigma means the run is not converged or the model is wrong. Here the largest disagreement is 1.1 sigma."
+  },
+  {
+   "id": "entropy",
+   "title": "Judge convergence",
+   "page": "Results",
+   "instruction": "Open the Fission source entropy plot and the k-effective by batch plot. Entropy should fall from its first-batch value and then fluctuate around a constant. In the reference run it starts at 8.17 and has settled by batch 4; the mean over active batches is 8.070.",
+   "why": "Entropy summarises the spatial shape of the fission source. If it still drifts when the active batches begin, the source is not converged and k is biased. Rule of thumb: discard at least as many batches as the entropy needs to settle, and keep a margin. 40 inactive batches here are 10 times the batches the entropy needed."
+  },
+  {
+   "id": "radius",
+   "title": "Estimate the critical radius",
+   "page": "Build",
+   "target": "panel_props",
+   "instruction": "Run the same model with radius 8.5 cm and with 9.0 cm. The reference runs gave k = 0.97689 ± 0.00063 and 1.02575 ± 0.00067. Linear interpolation puts k = 1 at R = 8.736 cm, with dk/dR = 0.0977 per cm.",
+   "why": "Near critical, k is close to linear in radius. The critical radius of this model is where the interpolated k crosses 1, and it is not necessarily the benchmark radius. A k difference of delta k corresponds to a radius change of delta k divided by dk/dR."
+  },
+  {
+   "id": "compare",
+   "title": "Compare with the reference and with OpenMC",
+   "page": "",
+   "instruction": "The reference k is 1.0000 ± 0.0010 (ICSBEP evaluation HEU-MET-FAST-001). KEFF at 8.7407 cm is 0.99930 ± 0.00070: a difference of -70 pcm from the reference value. For an independent check, run OpenMC on the same model and data library. The reference comparison gave OpenMC k = 0.99939 ± 0.00066 and a KEFF minus OpenMC difference of -0.1 sigma.",
+   "why": "A difference from the experiment mixes code error, data error and model simplification. A difference from another code on the same model and data isolates the code. Agreement within about 2 sigma means the two transport codes treat this model alike."
+  },
+  {
+   "id": "reflector",
+   "title": "Optional: add a beryllium reflector",
+   "page": "Build",
+   "instruction": "Reduce the sphere radius to 6.0 cm. Make a Hole sphere of radius 6.0 cm and a Be sphere of radius 10.0 cm (material Be with thermal table c_Be), group the Be sphere with the Hole so the shell is 4 cm thick. The reference runs gave KEFF 0.90607 ± 0.00075 and OpenMC 0.90484 ± 0.00065 (1.24 sigma).",
+   "why": "A reflector returns neutrons to the core and lowers the critical size. This exercise also shows grouping with a Hole and the thermal scattering table for beryllium."
+  }
+ ],
+ "expected": [
+  {
+   "metric": "k_combined",
+   "value": 0.99930422238719,
+   "sigma": 0.0007045865865154176
+  }
+ ]
+}
