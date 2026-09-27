@@ -1,0 +1,287 @@
+{
+ "id": "decay",
+ "title": "Nuclear decay: watching molybdenum-99 turn into technetium-99m",
+ "audience": "students",
+ "summary": "Build a decaying source from scratch, record the gamma rays it sends to a detector for 12 days and compare the curves with the decay law and the parent-daughter equation.",
+ "minutes": 40,
+ "data": "A photon data library (the bundled one is enough) and the decay chain file shipped with KEFF. Nothing else. The run takes seconds.",
+ "solution": ":/tutorials/solutions/decay.kfs",
+ "goals": [
+  "Use the exponential decay law and the half-life to predict how a radioactive signal falls.",
+  "Explain why a daughter nuclide first grows and then follows its parent.",
+  "Build a time-dependent simulation: source from a decay chain, detector windows, time steps.",
+  "Compare a simulated curve with an analytic curve using numbers, not by eye."
+ ],
+ "background": "A radioactive nucleus decays at random, but a large sample follows a smooth law. The number of nuclei falls as N(t) = N0 exp(-lambda t), where lambda = ln 2 divided by the half-life. The activity, the number of decays per second, falls in the same way. Molybdenum-99 has a half-life of 66.0 hours. 87.9 percent of its decays make technetium-99m, which has a half-life of 6.01 hours and gives off a 140.5 keV gamma ray; hospitals use this pair for medical imaging. The daughter is made by the parent and destroyed by its own decay, so its activity first grows from zero, reaches a maximum and then follows the parent. This is described by the Bateman equation. Both curves are reproduced in the simulation. KEFF follows the gamma rays (and neutrons) produced by decay.",
+ "questions": [
+  {
+   "question": "Mo-99 has a half-life of 66 hours. Roughly what fraction of a sample is left after ten half-lives?",
+   "answer": "One half to the power ten, about one part in a thousand (0.001). Ten half-lives is about 66 x 10 = 660 hours, longer than this run."
+  },
+  {
+   "question": "Why does the Tc-99m signal start low, rise, and then fall?",
+   "answer": "At the start there is almost no Tc-99m. Mo-99 decays keep making it, so its amount grows until it is destroyed as fast as it is made, which the Bateman equation puts at 22.8 hours. After that it follows the parent's half-life. The simulated maximum falls in the time slice centered at 25 hours, which contains that time."
+  },
+  {
+   "question": "What half-life results from a fit to the Mo-99 curve, and how closely does it agree with the decay chain file?",
+   "answer": "It is a measurement of the half-life from the simulated signal. The fit gave 66.4 ± 0.4 hours against 65.98 hours in the chain file, a difference of +1.1 sigma, so they agree within the statistical error."
+  },
+  {
+   "question": "The Tc-99m window curve does not fit a pure Tc-99m curve perfectly. Why not?",
+   "answer": "The 120 to 160 keV window also receives the 140.5 keV gamma ray that Mo-99 emits itself, and photons from higher energies that lost energy by scattering. A fit with a Tc-99m part and a Mo-99 part describes the curve well (chi-squared per degree of freedom 0.7 against 3.6 for Tc-99m alone). The Mo-99 part is about 5 percent of the window at its maximum."
+  },
+  {
+   "question": "Mo-99 decays by beta emission. Why is no beta ray signal recorded?",
+   "answer": "KEFF follows photons and neutrons from decay sources. Beta and alpha particles from decay are not transported, so only the gamma rays the decay produces reach the detector."
+  }
+ ],
+ "steps": [
+  {
+   "id": "new",
+   "title": "Start a time-dependent project",
+   "page": "",
+   "instruction": "Create a new project (Ctrl+N) and choose the Transient simulation type.",
+   "why": "A transient follows a source through time. Steady-state would add up everything that ever happens and could not show a signal rising and falling.",
+   "check": {
+    "type": "project",
+    "path": "mode",
+    "op": "eq",
+    "value": "transient"
+   }
+  },
+  {
+   "id": "decay",
+   "title": "Turn on radioactive decay",
+   "page": "Setup",
+   "target": "setup_decay",
+   "instruction": "On the Setup page tick Follow radioactive decay.",
+   "why": "With this on, a source that emits from a nuclide also creates its daughters over time. Without it only the first nuclide would be tracked and the technetium would never appear.",
+   "check": {
+    "type": "project",
+    "path": "settings.decay",
+    "op": "eq",
+    "value": true
+   }
+  },
+  {
+   "id": "source",
+   "title": "Add the source",
+   "page": "Build",
+   "target": "panel_left",
+   "instruction": "Add a Point source at the origin. Set its particle to Photon, its energy spectrum to Emission of a nuclide, the nuclide to Mo99 and the intensity to 1e9. With Emission, the intensity is an activity in becquerel (decays per second).",
+   "why": "The emission lines of Mo-99 are read from the decay chain file. KEFF picks photons from them in proportion to their yield. The size of the source only scales the result; the shape of the curves does not depend on it.",
+   "hint": "Select the source in the 3D view or the Bodies list to edit it in the properties panel.",
+   "check": {
+    "type": "body",
+    "where": [
+     {
+      "path": "kind",
+      "op": "eq",
+      "value": 2
+     },
+     {
+      "path": "source.particle",
+      "op": "eq",
+      "value": 3
+     },
+     {
+      "path": "source.spectrum",
+      "op": "eq",
+      "value": 5
+     },
+     {
+      "path": "source.emission_nuclide",
+      "op": "eq",
+      "value": "Mo99"
+     },
+     {
+      "path": "source.intensity",
+      "op": "approx",
+      "value": 1000000000.0,
+      "tol": 0.01
+     }
+    ]
+   }
+  },
+  {
+   "id": "detector",
+   "title": "Add a detector",
+   "page": "Build",
+   "target": "panel_props",
+   "instruction": "Add a Cylinder of radius 5 cm and height 5 cm. Put its base centre at x = 20, y = 0, z = -2.5 cm so that it is centered on the same height as the source. Give it the material polyethylene: atom percent C 33.33 and H 66.67, density 0.95 g/cm3.",
+   "why": "The detector gives the photons something to hit and, as it is the only other object, sets the region over which results are recorded. Polyethylene is mostly hydrogen and carbon, so it scatters 140 keV gamma rays rather than absorbing them.",
+   "check": {
+    "type": "body",
+    "where": [
+     {
+      "path": "primitive",
+      "op": "eq",
+      "value": "cylinder"
+     },
+     {
+      "path": "position.0",
+      "op": "approx",
+      "value": 20.0,
+      "tol": 0.01
+     },
+     {
+      "path": "material.density",
+      "op": "approx",
+      "value": 0.95,
+      "tol": 0.02
+     }
+    ]
+   }
+  },
+  {
+   "id": "tally_tc",
+   "title": "Record the technetium window",
+   "page": "Setup",
+   "target": "setup_tallyEditor",
+   "instruction": "Select Add Result and name it Tc-99m window. Set Quantity to Flux, Particles to Photon only, Energy range from 120000 to 160000 eV, and Grid cells to 10.",
+   "why": "A result of this type counts what passes through each region. Limiting it to energies near 140 keV selects the gamma ray that identifies technetium-99m.",
+   "check": {
+    "type": "tally",
+    "where": [
+     {
+      "path": "score",
+      "op": "eq",
+      "value": "flux"
+     },
+     {
+      "path": "e_min",
+      "op": "approx",
+      "value": 120000,
+      "tol": 0.01
+     },
+     {
+      "path": "e_max",
+      "op": "approx",
+      "value": 160000,
+      "tol": 0.01
+     }
+    ]
+   }
+  },
+  {
+   "id": "tally_mo",
+   "title": "Record the molybdenum window",
+   "page": "Setup",
+   "target": "setup_tallyEditor",
+   "instruction": "Select Add Result and name it Mo-99 window. Set Quantity to Flux, Particles to Photon only, Energy range from 700000 to 800000 eV, and Grid cells to 10.",
+   "why": "Mo-99 gives off gamma rays near 740 and 778 keV. Technetium-99m gives none at those energies, so this window follows the parent alone.",
+   "check": {
+    "type": "tally",
+    "where": [
+     {
+      "path": "score",
+      "op": "eq",
+      "value": "flux"
+     },
+     {
+      "path": "e_min",
+      "op": "approx",
+      "value": 700000,
+      "tol": 0.01
+     },
+     {
+      "path": "e_max",
+      "op": "approx",
+      "value": 800000,
+      "tol": 0.01
+     }
+    ]
+   }
+  },
+  {
+   "id": "time",
+   "title": "Set the time span",
+   "page": "Setup",
+   "target": "setup_endTime",
+   "instruction": "Set Time starts at 0 s, Time ends at 1080000 s (300 hours, 12.5 days) and Number of time steps to 30. Each time step is then 10 hours.",
+   "why": "Twelve and a half days is about four Mo-99 half-lives, long enough to see the parent fade and the daughter settle. Thirty steps give a curve with enough points to fit.",
+   "check": {
+    "type": "all",
+    "of": [
+     {
+      "type": "project",
+      "path": "settings.t_end",
+      "op": "approx",
+      "value": 1080000,
+      "tol": 0.001
+     },
+     {
+      "type": "project",
+      "path": "settings.steps",
+      "op": "eq",
+      "value": 30
+     }
+    ]
+   }
+  },
+  {
+   "id": "statistics",
+   "title": "Choose the number of particles",
+   "page": "Setup",
+   "target": "setup_particles",
+   "instruction": "Set Particles per batch to 200000 and Number of batches to 10.",
+   "why": "Gamma rays are sampled at random. The more are followed, the smoother the curves; the error falls with the square root of the number.",
+   "check": {
+    "type": "all",
+    "of": [
+     {
+      "type": "project",
+      "path": "settings.particles",
+      "op": "ge",
+      "value": 200000
+     },
+     {
+      "type": "project",
+      "path": "settings.batches",
+      "op": "ge",
+      "value": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "run",
+   "title": "Run it",
+   "page": "Run",
+   "target": "runSimulation",
+   "predict": "Mo-99 has a half-life of about 66 hours. What fraction of the 740 keV signal is expected to remain after approximately 66 hours? Will the 140 keV signal reach its maximum at time zero or later? Record the estimates.",
+   "instruction": "Select Run Check, then Run Simulation. It takes seconds.",
+   "why": "Predicting the result first tests whether the assumed decay model is correct. Compare it with the result in the next step.",
+   "check": {
+    "type": "results"
+   }
+  },
+  {
+   "id": "read",
+   "title": "Read the two curves",
+   "page": "Results",
+   "instruction": "On the Results page choose the result Mo-99 window and inspect the plot of the mesh total per time step. It falls steadily. Then choose Tc-99m window: it rises, peaks and falls. The reference run had its Tc-99m maximum in the slice centered at 25 hours.",
+   "why": "The first curve is the parent decaying. The second is the daughter being made and destroyed. Their different shapes are the whole point of this experiment."
+  },
+  {
+   "id": "compare",
+   "title": "Compare with the exponential law",
+   "page": "Results",
+   "instruction": "Read the Mo-99 curve at a few times and take the natural log of each value; the points should lie on a straight line whose slope is minus lambda. In the reference run (5 random seeds) a straight-line fit gave a half-life of 66.4 ± 0.4 hours. The decay chain file says 65.98 hours, a difference of +1.1 sigma. For technetium the Bateman equation puts the maximum at 22.8 hours.",
+   "why": "Agreement within the statistical error means the simulation treats decay in time correctly. A disagreement of several sigma would mean a bug or a wrong input, and would be worth investigating.",
+   "hint": "To fit by hand, divide the signal at two times 100 hours apart and compare with 2 raised to minus 100 over the half-life."
+  }
+ ],
+ "expected": [
+  {
+   "metric": "mo_half_life_h",
+   "value": 66.4086638341915,
+   "sigma": 0.4097833343443223
+  },
+  {
+   "metric": "mo_half_life_h",
+   "value": 65.976,
+   "sigma": 0
+  }
+ ]
+}
