@@ -1,0 +1,267 @@
+{
+ "id": "rutherford",
+ "title": "Rutherford's gold foil experiment",
+ "audience": "students",
+ "summary": "Fire alpha particles at a thin gold foil, catch them in a detector shell, and see why a few of them bounce straight back.",
+ "minutes": 45,
+ "data": "Ion stopping data and the gold and silicon cross sections that ship with KEFF. The run takes about 2 minutes.",
+ "solution": ":/tutorials/solutions/rutherford.kfs",
+ "goals": [
+  "Describe what Geiger and Marsden saw and why it contradicted the plum-pudding atom.",
+  "Build the experiment: a beam, a thin foil and a detector shell.",
+  "Switch on large-angle Coulomb scattering and explain what it adds.",
+  "Compare the simulated picture with the Rutherford scattering formula."
+ ],
+ "background": "In 1909 Geiger and Marsden fired alpha particles at a gold foil a few thousand atoms thick. Nearly all of them went almost straight through, as expected if the positive charge of the atom were spread out. But roughly one in eight thousand came back the way it had come. Rutherford concluded that the positive charge and nearly all the mass sit in a tiny nucleus. For a point charge Z2 e and an alpha particle of charge 2e, the chance of scattering through an angle theta falls as 1 / sin^4(theta / 2): small angles are very common, large angles rare but not impossible. The alpha particle is repelled by the electric (Coulomb) force of the nucleus, and it is the same force that governs the large-angle events. KEFF follows the alpha particle through the foil in small steps. In each step it is turned slightly by many weak encounters (multiple scattering) and, with the option enabled in this tutorial, now and then by a single close encounter with a nucleus that sends it through a large angle. This single-scattering model is the Rutherford formula with the nucleus's electron screening and the recoil of the gold nucleus. The model applies at energies at which the alpha particle does not reach the nuclear surface, as at 5.5 MeV.",
+ "questions": [
+  {
+   "question": "Thomson's plum-pudding atom spreads the positive charge over the whole atom. What would it predict for the number of alpha particles turned through more than 90 degrees, and what did Geiger and Marsden find?",
+   "answer": "It predicts essentially none, because a spread-out charge cannot produce a strong enough force to reverse a 5 MeV alpha particle. They found a small but definite fraction, about one in eight thousand for their foil."
+  },
+  {
+   "question": "The Rutherford formula goes as 1 / sin^4(theta / 2). By roughly what factor is scattering at 10 degrees more likely than at 20 degrees?",
+   "answer": "sin(10 degrees) / sin(5 degrees) is about 2, raised to the fourth power gives about 16 times more likely at the smaller angle. (The exact value is 16.3.)"
+  },
+  {
+   "question": "With 2 micrometers of gold, the formula gives a probability of about 0.016 percent (one in 6269) of scattering through more than 90 degrees. Approximately how many of the 250000 alpha particles in the run are expected to turn back?",
+   "answer": "About 40, with a statistical scatter of roughly the square root of that number, 6."
+  },
+  {
+   "question": "Why must the Large-angle Coulomb scattering option be on to see backward scattering?",
+   "answer": "Without it, KEFF treats the foil as many tiny, weak deflections whose sum is a bell-shaped spread of a few degrees. A bell curve has no tail at 90 degrees. The rare close encounters that cause backscatter need to be sampled one by one."
+  },
+  {
+   "question": "The foil is 2 micrometers thick and the beam broadens by a few degrees even without any single large deflection. Where does this come from?",
+   "answer": "From the sum of very many small deflections, called multiple scattering. Each is tiny, but there are thousands per micrometer, and their sum is a narrow bell-shaped spread around the beam direction."
+  }
+ ],
+ "steps": [
+  {
+   "id": "new",
+   "title": "Start a project",
+   "page": "",
+   "instruction": "Create a new project (Ctrl+N) and choose the Steady-state simulation type.",
+   "why": "The required result is a map of the final positions of the alpha particles. Time does not matter.",
+   "check": {
+    "type": "project",
+    "path": "mode",
+    "op": "eq",
+    "value": "steady"
+   }
+  },
+  {
+   "id": "units",
+   "title": "Set the length unit to micrometers",
+   "page": "Build",
+   "target": "lengthUnitBox",
+   "instruction": "In the toolbar set the length unit to µm (micrometers). Changing the unit alters only how lengths are displayed. Use µm to enter the foil dimensions; the following step sets the unit back to cm for the large parts.",
+   "why": "The foil is 2 micrometers thick. In centimeters that is 0.0002, which the entry box would display as 0.000.",
+   "check": {
+    "type": "project",
+    "path": "length_unit",
+    "op": "eq",
+    "value": "um"
+   }
+  },
+  {
+   "id": "foil",
+   "title": "Make the gold foil",
+   "page": "Build",
+   "target": "panel_left",
+   "instruction": "Add a Cuboid, rename it Gold foil, and give it Width (X) 40000 µm, Depth (Y) 40000 µm (4 cm) and Height (Z) 2 µm. Put it at the origin. Material: Au, 100 percent, density 19.32 g/cm3.",
+   "why": "A foil 2 micrometers thick is about 7789 atomic layers of gold. It is thick enough for a few alpha particles to hit a nucleus head-on and thin enough that most pass.",
+   "hint": "Width and depth are along x and y and height along z, so the beam travelling along z hits the foil face.",
+   "check": {
+    "type": "body",
+    "where": [
+     {
+      "path": "primitive",
+      "op": "eq",
+      "value": "cuboid"
+     },
+     {
+      "path": "params.2",
+      "op": "approx",
+      "value": 0.0002,
+      "tol": 0.01
+     },
+     {
+      "path": "material.components",
+      "op": "contains",
+      "value": "Au"
+     }
+    ]
+   }
+  },
+  {
+   "id": "beam",
+   "title": "Add the alpha beam",
+   "page": "Build",
+   "target": "panel_left",
+   "instruction": "In the toolbar set the length unit back to cm. Add a Beam source at (0, 0, -4) cm pointing along +z. Particle: Alpha. Energy: 5.486 MeV, monoenergetic. Beam radius 0.05 cm. Intensity 1e6.",
+   "why": "5.486 MeV is the energy of alpha particles from americium-241, the source used in classroom versions of this experiment. The beam starts 4 cm in front of the foil and travels through empty space.",
+   "check": {
+    "type": "body",
+    "where": [
+     {
+      "path": "kind",
+      "op": "eq",
+      "value": 3
+     },
+     {
+      "path": "source.particle",
+      "op": "eq",
+      "value": 4
+     },
+     {
+      "path": "source.energy_mev",
+      "op": "approx",
+      "value": 5.486,
+      "tol": 0.001
+     }
+    ]
+   }
+  },
+  {
+   "id": "shell",
+   "title": "Build the detector shell",
+   "page": "Build",
+   "target": "panel_left",
+   "instruction": "Make a hollow silicon sphere around the foil. Add a Sphere of radius 6 cm centered on the origin (so its base is at z = -6 cm), material Si, density 2.33 g/cm3. Add a second Sphere of radius 5.5 cm centered on the origin (base at z = -5.5 cm) and tick Hole in its material. Select both and Group them, then give the group the material Si.",
+   "why": "The silicon shell is 0.5 cm thick, thicker than the range of a 5.5 MeV alpha particle in silicon (about 0.003 cm), so every alpha that reaches it stops in it. Where an alpha stops tells us the angle at which it was scattered.",
+   "hint": "A sphere's position in the entry boxes is its base (bottom), not its centre.",
+   "check": {
+    "type": "body",
+    "where": [
+     {
+      "path": "kind",
+      "op": "eq",
+      "value": 1
+     },
+     {
+      "path": "material.components",
+      "op": "contains",
+      "value": "Si"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ions",
+   "title": "Switch on ion transport and large-angle scattering",
+   "page": "Setup",
+   "target": "setup_ionLargeAngle",
+   "instruction": "On the Setup page tick Transport protons, alpha particles and heavy ions, then Large-angle Coulomb scattering of ions (Rutherford).",
+   "why": "The first option makes alpha particles slow down and scatter at all. The second lets them occasionally scatter through a large angle in a single collision with a nucleus. Without it only the small-angle spread is obtained.",
+   "hint": "Large-angle scattering is only available when ion transport is on and the simulation is not an eigenvalue run.",
+   "check": {
+    "type": "all",
+    "of": [
+     {
+      "type": "project",
+      "path": "settings.transportIons",
+      "op": "eq",
+      "value": true
+     },
+     {
+      "type": "project",
+      "path": "settings.ionSingleScattering",
+      "op": "eq",
+      "value": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "tally",
+   "title": "Record where the energy goes",
+   "page": "Setup",
+   "target": "setup_tallyEditor",
+   "instruction": "Select Add Result and name it Energy deposited. Set Quantity to Heating, Particles to Alpha only, and Grid cells to 40.",
+   "why": "The shell absorbs each alpha particle. The energy deposited in each small volume tells us how many alpha particles arrived at that angle.",
+   "check": {
+    "type": "tally",
+    "where": [
+     {
+      "path": "score",
+      "op": "eq",
+      "value": "heating"
+     },
+     {
+      "path": "particles",
+      "op": "contains",
+      "value": "Alpha"
+     }
+    ]
+   }
+  },
+  {
+   "id": "statistics",
+   "title": "Choose the number of alphas",
+   "page": "Setup",
+   "target": "setup_particles",
+   "instruction": "Set Particles per batch to 50000 and Number of batches to 5, which is 250 thousand alpha particles. Set Inactive batches to 0.",
+   "why": "Large-angle events are rare, about one in 6269, so hundreds of thousands of particles are required to obtain any. The run takes about 2 minutes because alpha particles are followed one small step at a time.",
+   "check": {
+    "type": "all",
+    "of": [
+     {
+      "type": "project",
+      "path": "settings.particles",
+      "op": "ge",
+      "value": 50000
+     },
+     {
+      "type": "project",
+      "path": "settings.batches",
+      "op": "ge",
+      "value": 5
+     }
+    ]
+   }
+  },
+  {
+   "id": "run",
+   "title": "Run it",
+   "page": "Run",
+   "target": "runSimulation",
+   "predict": "Sketch the foil and the shell. Where is the energy deposited in the shell: in the forward direction only, or also at the sides? Is any energy deposited behind the foil, on the side of the beam source?",
+   "instruction": "Select Run Check, then Run Simulation. It takes about 2 minutes. The completed batches are listed in the log.",
+   "why": "Record an estimate before viewing the result. The observed back-scattering was unexpected in Rutherford's experiment, which is the purpose of this exercise.",
+   "check": {
+    "type": "results"
+   }
+  },
+  {
+   "id": "look",
+   "title": "Inspect the shell",
+   "page": "Results",
+   "instruction": "On the Results page press Maps and choose the result Energy deposited. Tick Logarithmic color scale and choose the view that contains the beam axis (a plane that includes z), with the slice position in the middle, at y = 0. The beam travels along z. A bright spot sits ahead of the foil on the beam axis, and the glow falls off around the shell towards the sides. Click voxels in the shell to read values: near the axis the deposit is about 1.2e+07, and about 3.3e+03 at 20 degrees, a ratio of 3537.",
+   "why": "The ratio drops by more than three orders of magnitude within 20 degrees, which is the steep 1 / sin^4(theta / 2) fall of Rutherford scattering. The numbers from single voxels are rough, because a voxel is 0.3 cm across, which is a few degrees at the shell. Take the steepness as the message, not the exact ratio.",
+   "hint": "The view, slice position and color scale controls are located on the left of the Maps view. The readout below them is displayed when a cell is selected."
+  },
+  {
+   "id": "back",
+   "title": "Find the backscatter",
+   "page": "Results",
+   "instruction": "Next, inspect the shell behind the foil, on the beam source side (z below 0). Move the slice position through the model. In the reference run 37 voxels of the shell behind the foil show a non-zero deposit. Each of them received at least one alpha particle that was turned through more than 90 degrees. With the large-angle option off, the control run had 0 such voxels.",
+   "why": "This is Rutherford's result. A small fraction of the alpha particles bounced back, which no spread-out charge can do. The formula predicts about 40 such alpha particles in 250000. They land spread over many voxels, so do not expect to count them one by one.",
+   "hint": "Enable Logarithmic color scale to display weak deposits. For comparison, repeat the run with the large-angle option disabled."
+  },
+  {
+   "id": "off",
+   "title": "Repeat without large-angle scattering",
+   "page": "Setup",
+   "target": "setup_ionLargeAngle",
+   "instruction": "Untick Large-angle Coulomb scattering of ions and run again. Compare the shell behind the foil.",
+   "why": "This is a control experiment. With only the multiple-scattering model, no deposit appears behind the foil at all. In the original program the engine could not produce backscatter; adding single scattering is what makes it possible."
+  }
+ ],
+ "expected": [
+  {
+   "metric": "deposit_sum",
+   "value": 203185083.5926274,
+   "sigma": 4063701.671852548
+  }
+ ]
+}
