@@ -1,0 +1,210 @@
+{
+ "id": "smr",
+ "title": "Run a small modular reactor",
+ "audience": "public",
+ "summary": "Open a prepared light-water reactor model and evaluate its chain reaction as the control rods are withdrawn.",
+ "minutes": 20,
+ "data": "A nuclear data library (ENDF/B-VII.1 or VIII.0 HDF5) that includes the water scattering table c_H_in_H2O. About 9 minutes of computing time.",
+ "startProject": ":/tutorials/solutions/smr.kfs",
+ "goals": [
+  "See what the parts of a light-water reactor are and how they appear in the model.",
+  "Run a simulation of the chain reaction while the control rods are slowly withdrawn.",
+  "Read the result: the multiplication factor k, and where in the core the fissions happen."
+ ],
+ "glossary": [
+  {
+   "term": "Chain reaction",
+   "text": "A fission splits a uranium nucleus and releases neutrons. If those neutrons split other nuclei, the process feeds itself."
+  },
+  {
+   "term": "Multiplication factor (k)",
+   "text": "How many neutrons of the next generation each neutron of this generation produces. Below 1 the reaction fades, at exactly 1 it holds steady, above 1 it grows."
+  },
+  {
+   "term": "Critical",
+   "text": "The state where k equals 1: the chain reaction sustains itself at a constant level. A reactor running at constant power is critical."
+  },
+  {
+   "term": "Control rods",
+   "text": "Rods made of a material that absorbs neutrons strongly. Pushing them in lowers k, pulling them out raises it."
+  },
+  {
+   "term": "Moderator",
+   "text": "A material, here water, that slows neutrons down. Slow neutrons split uranium-235 far more readily."
+  },
+  {
+   "term": "Fuel pin",
+   "text": "A thin rod of uranium dioxide pellets inside a metal tube called the cladding."
+  },
+  {
+   "term": "Monte Carlo",
+   "text": "A method that follows many random neutron histories one at a time and averages them. The result always carries a statistical uncertainty."
+  },
+  {
+   "term": "Sigma",
+   "text": "The statistical uncertainty of a result. A k of 1.0123 with sigma 0.0030 means the true value of this model is probably between 1.0063 and 1.0183."
+  },
+  {
+   "term": "Batch",
+   "text": "One generation of neutron histories. The first few batches (inactive ones) are thrown away while the neutron distribution settles."
+  }
+ ],
+ "steps": [
+  {
+   "id": "data",
+   "title": "Verify the nuclear data library",
+   "page": "",
+   "instruction": "The reactor model is open in a new tab. Before running it, verify that a nuclear data library is selected under Tools > Settings. The library must be ENDF/B-VII.1 or ENDF/B-VIII.0 in HDF5 form and must include the water scattering table c_H_in_H2O. The table is required for the correct slowing down of neutrons in water.",
+   "why": "A neutron's chance of splitting uranium depends strongly on its energy. Water slows neutrons by bouncing them off hydrogen, and how hydrogen is bound in a water molecule matters at low energies. The data tell the program how.",
+   "hint": "Tools > Settings shows a verdict for the selected library and lists what it contains.",
+   "check": {
+    "type": "body",
+    "where": [
+     {
+      "path": "name",
+      "op": "eq",
+      "value": "Control rod bank"
+     }
+    ]
+   }
+  },
+  {
+   "id": "look",
+   "title": "Inspect the reactor model",
+   "page": "Build",
+   "target": "panel_center",
+   "instruction": "Rotate the model by dragging in the 3D view and zoom with the scroll wheel. The model is a tall module consisting of a reactor vessel with a domed lower head, an outer containment vessel, steam generator tubes in a ring and drive mechanisms on top. The core barrel contains a circular bundle of fuel pins interspersed with thicker control rods. The Bodies list on the left identifies each component. A quarter of the vessel wall is cut away to expose the interior.",
+   "why": "In a real core the fuel, the water and the control rods are arranged so that a chain reaction can barely be sustained. Each part has one job: fuel makes neutrons, water slows them, rods soak them up."
+  },
+  {
+   "id": "rods",
+   "title": "Find the control rods",
+   "page": "Build",
+   "target": "panel_left",
+   "instruction": "Select Control rod bank in the Bodies list on the left. The properties panel on the right lists a motion: the bank starts fully inserted and is lifted by 150 cm, the full height of the fuel, over 80 seconds. The play button under the 3D view animates the motion.",
+   "why": "The simulation does not evolve the reactor in time. It evaluates k at eight positions along this path, each with the rods held at a fixed height.",
+   "hint": "The motion is listed under the properties of the group and requires no modification."
+  },
+  {
+   "id": "particles",
+   "title": "Choose how many neutrons to follow",
+   "page": "Setup",
+   "target": "setup_particles",
+   "instruction": "Open the Setup page and set Particles per batch to 5000.",
+   "why": "More histories mean a smaller statistical uncertainty. 5000 per batch with the settings below gives an uncertainty of about 0.003 in k at each rod position, enough to see the trend and short enough to finish in a few minutes.",
+   "hint": "Type 5000 into the Particles field and press Enter.",
+   "check": {
+    "type": "project",
+    "path": "settings.particles",
+    "op": "ge",
+    "value": 5000
+   }
+  },
+  {
+   "id": "batches",
+   "title": "Set batches and discarded batches",
+   "page": "Setup",
+   "target": "setup_batches",
+   "instruction": "Set Number of batches to 40 and Inactive batches to 15.",
+   "why": "The fission source requires several generations to converge to its fundamental distribution. The first 15 batches are executed but excluded from the estimates, which removes the bias of the initial source guess.",
+   "hint": "Both fields are on the Setup page under the run settings.",
+   "check": {
+    "type": "all",
+    "of": [
+     {
+      "type": "project",
+      "path": "settings.batches",
+      "op": "ge",
+      "value": 40
+     },
+     {
+      "type": "project",
+      "path": "settings.inactive",
+      "op": "ge",
+      "value": 15
+     }
+    ]
+   }
+  },
+  {
+   "id": "steps",
+   "title": "Check the rod positions",
+   "page": "Setup",
+   "target": "setup_steps",
+   "instruction": "Make sure Number of time steps is 8. Each step is one rod position, taken in the middle of its time slice, so k is computed with the rods withdrawn by about 9, 28, 47 and so on up to 141 cm.",
+   "why": "Eight positions are enough to draw the curve. Each one is a separate eigenvalue calculation, so doubling the steps doubles the run time.",
+   "check": {
+    "type": "project",
+    "path": "settings.steps",
+    "op": "eq",
+    "value": 8
+   }
+  },
+  {
+   "id": "tally",
+   "title": "See what will be recorded",
+   "page": "Setup",
+   "target": "setup_tallyList",
+   "instruction": "Under Results to collect, a result named Fission rate is already defined. It records where in the core fissions happen. The multiplication factor k is always recorded.",
+   "why": "The value of k determines whether the chain reaction grows or decays. The fission rate map shows the spatial distribution of power production.",
+   "check": {
+    "type": "tally",
+    "where": [
+     {
+      "path": "score",
+      "op": "eq",
+      "value": "fission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "check",
+   "title": "Check the model",
+   "page": "Run",
+   "target": "runCheck",
+   "instruction": "Open Check and Run and press Run Check. It looks for mistakes such as shapes that overlap or a missing material. This model should pass with no errors.",
+   "why": "A mistake found here costs seconds. The same mistake found after the run costs minutes."
+  },
+  {
+   "id": "run",
+   "title": "Run the simulation",
+   "page": "Run",
+   "target": "runSimulation",
+   "instruction": "Select Run Simulation. On a two-core computer this takes about 9 minutes. The log displays the progress. The program must remain open until the run is complete.",
+   "why": "The program follows 3.2 million neutron histories in total, 8 rod positions with 25 batches of 5000 neutrons each that are counted.",
+   "hint": "If the Run button is gray, hover over it: the tooltip says what is missing.",
+   "check": {
+    "type": "results"
+   }
+  },
+  {
+   "id": "k",
+   "title": "Read the multiplication factor",
+   "page": "Results",
+   "instruction": "On the Results page find the plot titled k-effective in each time step; the line marked critical is k = 1. With the rods fully in, k is about 0.833 (sigma 0.002): the chain reaction decays. With the rods withdrawn by about 47 cm it reaches 1.002 (approximately critical). At 141 cm k is 1.061 (the chain reaction grows). Results obtained with a different random seed may differ by a few standard deviations without changing the trend.",
+   "why": "This is what the control rods do. They do not switch the reactor off like a tap: they change k a little, and the operator uses them to keep k at exactly 1. Interpolating between the two steps that bracket 1 puts the critical rod position at about 46 cm withdrawn in this model."
+  },
+  {
+   "id": "map",
+   "title": "See where the fissions happen",
+   "page": "Results",
+   "instruction": "Open the Fission rate result and rotate the cutaway to inspect the interior. The fission rate is highest at the center of the core and decreases towards the radial edge and the axial ends, where neutron leakage occurs. Stepping through the rod positions shows the displacement of the peak.",
+   "why": "Power is not spread evenly. Engineers have to keep the hottest spot within limits, which is why the shape of this map matters as much as k itself."
+  }
+ ],
+ "expected": [
+  {
+   "metric": "k_step",
+   "step": 0,
+   "value": 0.8334871470998266,
+   "sigma": 0.0015226947200176486
+  },
+  {
+   "metric": "k_step",
+   "step": 7,
+   "value": 1.0608716996042369,
+   "sigma": 0.001988440967297958
+  }
+ ]
+}
