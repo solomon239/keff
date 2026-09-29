@@ -1,0 +1,15 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="tutorials/index.json">../data/tutorials/index.json</file>
+        <file alias="tutorials/smr.json">../data/tutorials/smr.json</file>
+        <file alias="tutorials/critical.json">../data/tutorials/critical.json</file>
+        <file alias="tutorials/shield.json">../data/tutorials/shield.json</file>
+        <file alias="tutorials/decay.json">../data/tutorials/decay.json</file>
+        <file alias="tutorials/rutherford.json">../data/tutorials/rutherford.json</file>
+        <file alias="tutorials/solutions/critical.kfs">../data/tutorials/solutions/critical.kfs</file>
+        <file alias="tutorials/solutions/decay.kfs">../data/tutorials/solutions/decay.kfs</file>
+        <file alias="tutorials/solutions/rutherford.kfs">../data/tutorials/solutions/rutherford.kfs</file>
+        <file alias="tutorials/solutions/shield.kfs">../data/tutorials/solutions/shield.kfs</file>
+        <file alias="tutorials/solutions/smr.kfs">../data/tutorials/solutions/smr.kfs</file>
+    </qresource>
+</RCC>

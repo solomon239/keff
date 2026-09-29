@@ -31,7 +31,8 @@ file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS
 add_library(keffcore STATIC ${CORE_SOURCES}
     resources/keff.qrc
     resources/packages/charged.qrc
-    resources/packages/decay.qrc)
+    resources/packages/decay.qrc
+    resources/packages/tutorials.qrc)
 target_include_directories(keffcore PUBLIC src)
 target_link_libraries(keffcore PUBLIC Qt6::Core Qt6::Gui)
 if(KEFF_HDF5_TARGET)
