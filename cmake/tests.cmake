@@ -13,6 +13,7 @@ keff_program(keff_case keffcore)
 keff_program(performance_bench keffcore)
 keff_program(ui_smoke keffapp)
 keff_program(ui_window keffapp)
+keff_program(ui_panels keffapp)
 keff_program(ui_behavior keffapp)
 
 add_test(NAME geometry COMMAND geometry_test)
