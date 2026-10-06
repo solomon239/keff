@@ -15,6 +15,7 @@ keff_program(ui_smoke keffapp)
 keff_program(ui_window keffapp)
 keff_program(ui_panels keffapp)
 keff_program(ui_behavior keffapp)
+keff_program(ui_setup_edit keffapp)
 
 add_test(NAME geometry COMMAND geometry_test)
 add_test(NAME model COMMAND model_test)
