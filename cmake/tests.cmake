@@ -15,6 +15,7 @@ keff_program(performance_bench keffcore)
 keff_program(ui_smoke keffapp)
 keff_program(ui_window keffapp)
 keff_program(ui_panels keffapp)
+keff_program(ui_run keffapp)
 keff_program(ui_behavior keffapp)
 keff_program(ui_setup_edit keffapp)
 
