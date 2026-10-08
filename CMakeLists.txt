@@ -49,6 +49,7 @@ file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS src/app/*.cpp src/gl/*.cpp)
 
 set(APP_ICON_RC "")
 if(WIN32)
+    set(APP_ICON_RC resources/keff.rc)
 endif()
 
 add_library(keffapp STATIC ${APP_SOURCES})
