@@ -28,6 +28,8 @@ keff_program(ui_results_view keffapp)
 add_executable(outline_test tests/outline_test.cpp src/app/Outline.cpp)
 target_link_libraries(outline_test PRIVATE keffcore)
 keff_program(crash_test keffapp src/app/CrashHandler.cpp src/app/RunLog.cpp src/app/HelpDialog.cpp)
+add_executable(verification_test tests/verification_test.cpp)
+target_link_libraries(verification_test PRIVATE keffcore)
 
 add_test(NAME geometry COMMAND geometry_test)
 add_test(NAME model COMMAND model_test)
@@ -42,6 +44,7 @@ set(GL_TEST_RUNNER "")
 if(XVFB_RUN)
     set(GL_TEST_RUNNER ${XVFB_RUN} -a -s "-screen 0 1920x1080x24")
 endif()
+add_test(NAME verification COMMAND verification_test "$ENV{KEFF_TEST_DATA}" ${CMAKE_CURRENT_SOURCE_DIR}/tests/reference)
 
 get_property(keff_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${keff_tests} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
@@ -50,5 +53,6 @@ if(XVFB_RUN)
 endif()
 
 if(NOT DEFINED ENV{KEFF_TEST_DATA})
-    
+    set_tests_properties(verification
+        PROPERTIES DISABLED TRUE)
 endif()
