@@ -1,0 +1,269 @@
+{
+ "id": "shield",
+ "title": "Radiation shielding: dose behind a concrete wall",
+ "audience": "researchers",
+ "summary": "Model a Co-60 source behind a 60 cm concrete wall, calculate the dose in a water phantom, and use the relative error and figure of merit to decide whether source biasing is worth it.",
+ "minutes": 45,
+ "data": "ENDF/B photon data (photoatomic) for H, C, N, O, Na, Mg, Al, Si, S, K, Ca, Fe and Ar, and the decay chain file shipped with KEFF. Run times depend on the computer and range from about one minute to several minutes.",
+ "solution": ":/tutorials/solutions/shield.kfs",
+ "goals": [
+  "Build a photon shielding model: point source from a decay chain, concrete wall, water phantom, ICRP 116 dose result.",
+  "Read the relative error of a result voxel and compute the figure of merit FOM = 1 / (R^2 T).",
+  "Compare an analog run with source biasing using the measured figure of merit.",
+  "Know when weight windows do not help and what they cost."
+ ],
+ "steps": [
+  {
+   "id": "new",
+   "title": "Start a steady-state project",
+   "page": "",
+   "instruction": "Create a new project and choose the Steady-state simulation type.",
+   "why": "The source is constant, so the dose is a single map and not a function of time.",
+   "check": {
+    "type": "project",
+    "path": "mode",
+    "op": "eq",
+    "value": "steady"
+   }
+  },
+  {
+   "id": "source",
+   "title": "Add the Co-60 source",
+   "page": "Build",
+   "target": "panel_left",
+   "instruction": "Add a Point source at the origin: particle Photon, energy spectrum Emission of a nuclide, nuclide Co60, intensity 3.7e10 (1 Ci expressed in becquerel), isotropic.",
+   "why": "Emission lines come from the decay chain file. Co-60 emits 1.173 and 1.332 MeV gamma rays, about {{shield.photons_per_decay|.3f}} photons per decay in KEFF's data.",
+   "check": {
+    "type": "body",
+    "where": [
+     {
+      "path": "kind",
+      "op": "eq",
+      "value": 2
+     },
+     {
+      "path": "source.particle",
+      "op": "eq",
+      "value": 3
+     },
+     {
+      "path": "source.spectrum",
+      "op": "eq",
+      "value": 5
+     },
+     {
+      "path": "source.emission_nuclide",
+      "op": "eq",
+      "value": "Co60"
+     },
+     {
+      "path": "source.intensity",
+      "op": "approx",
+      "value": 37000000000.0,
+      "tol": 0.01
+     }
+    ]
+   }
+  },
+  {
+   "id": "wall",
+   "title": "Add the concrete wall",
+   "page": "Build",
+   "target": "panel_props",
+   "instruction": "Add a Cuboid 300 x 300 x 60 cm with its base centre at (0, 0, 100) cm, so it spans z = 100 to 160 cm. Choose the material preset Concrete, Ordinary (NBS 04).",
+   "why": "The wall is 100 cm from the source and wide enough that photons round its edge are a minor contribution on the axis.",
+   "check": {
+    "type": "body",
+    "where": [
+     {
+      "path": "primitive",
+      "op": "eq",
+      "value": "cuboid"
+     },
+     {
+      "path": "params.2",
+      "op": "approx",
+      "value": 60,
+      "tol": 0.001
+     },
+     {
+      "path": "position.2",
+      "op": "approx",
+      "value": 100,
+      "tol": 0.001
+     },
+     {
+      "path": "material.preset",
+      "op": "contains",
+      "value": "Concrete"
+     }
+    ]
+   }
+  },
+  {
+   "id": "phantom",
+   "title": "Add the water phantom",
+   "page": "Build",
+   "target": "panel_props",
+   "instruction": "Add a Cuboid 100 x 100 x 20 cm with base centre (0, 0, 180) cm, spanning z = 180 to 200 cm, material preset Water, Liquid.",
+   "why": "Dose is evaluated where a person would be, in tissue-like material. There is a 20 cm gap of air between wall and phantom.",
+   "check": {
+    "type": "body",
+    "where": [
+     {
+      "path": "primitive",
+      "op": "eq",
+      "value": "cuboid"
+     },
+     {
+      "path": "position.2",
+      "op": "approx",
+      "value": 180,
+      "tol": 0.001
+     },
+     {
+      "path": "material.preset",
+      "op": "contains",
+      "value": "Water"
+     }
+    ]
+   }
+  },
+  {
+   "id": "background",
+   "title": "Confirm the background material",
+   "page": "Setup",
+   "target": "setup_background",
+   "instruction": "Leave the Background material at its default, Air (dry, near sea level).",
+   "why": "Air fills the 20 cm gap between wall and phantom and the space around the source. Its photon data (C, N, O and Ar) come from the same library as the other materials.",
+   "check": {
+    "type": "project",
+    "path": "background.preset",
+    "op": "eq",
+    "value": "Air (dry, near sea level)"
+   }
+  },
+  {
+   "id": "tally",
+   "title": "Add the dose result",
+   "page": "Setup",
+   "target": "setup_tallyEditor",
+   "instruction": "In Results to collect select Add Result and name it Dose. Set Quantity to Effective dose (ICRP 116), Particles to Photon only, Dose geometry to ISO, isotropic, and Grid cells to 20.",
+   "why": "The dose is the photon fluence multiplied by the ICRP 116 conversion coefficient, in pSv per source particle. Multiply by the source rate in particles per second to obtain a dose rate.",
+   "check": {
+    "type": "tally",
+    "where": [
+     {
+      "path": "score",
+      "op": "eq",
+      "value": "dose"
+     }
+    ]
+   }
+  },
+  {
+   "id": "statistics",
+   "title": "Set the statistics",
+   "page": "Setup",
+   "target": "setup_particles",
+   "instruction": "Set 200000 particles per batch and 10 batches (inactive 0: a fixed-source run has no source iteration).",
+   "why": "Relative error falls as 1 / sqrt(N). Ten batches give the program a batch-to-batch estimate of the error. The total is two million histories.",
+   "check": {
+    "type": "all",
+    "of": [
+     {
+      "type": "project",
+      "path": "settings.particles",
+      "op": "ge",
+      "value": 200000
+     },
+     {
+      "type": "project",
+      "path": "settings.batches",
+      "op": "ge",
+      "value": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "analog",
+   "title": "Run the analog baseline",
+   "page": "Run",
+   "target": "runSimulation",
+   "instruction": "With every variance-reduction option off, run the model. On the Results page select Maps, choose the result Dose, choose a view containing the z axis with the slice position at y = 0, and select the cell at x = 0, z about 190 cm (inside the phantom). Record its relative error R (shown as a percent) and the run time T in seconds from the Run page. The reference run gave R = {{shield.rel_analog|.2f}} ({{shield.rel_analog_pct|.0f}} percent).",
+   "why": "The figure of merit FOM = 1 / (R^2 T) does not depend on the number of histories, because R^2 is proportional to 1 / T. Two methods can therefore be compared at different run lengths. Compute the analog FOM from the measured R and T.",
+   "hint": "R is the relative error as a fraction: 0.5 means 50 percent. The readout shows percent.",
+   "check": {
+    "type": "results"
+   }
+  },
+  {
+   "id": "biasing",
+   "title": "Turn on source biasing",
+   "page": "Setup",
+   "target": "setup_sourceBias",
+   "instruction": "On the Setup page, in the Variance reduction card, tick Source biasing (direction): axis (0, 0, 1), cone half-angle 40 degrees, fraction into cone 0.5.",
+   "why": "Half of the photons are sent into a 40 degree cone around the direction of the wall, and their weights are reduced so that the expected dose does not change. The cone covers {{shield.cone_solid_pct|.1f}} percent of the sphere, so a photon in the cone is {{shield.cone_boost|.1f}} times more likely than in the analog source.",
+   "hint": "The photon weights are corrected automatically. Survival biasing is a separate option and is left off in this model.",
+   "check": {
+    "type": "all",
+    "of": [
+     {
+      "type": "project",
+      "path": "settings.advanced.variance.bias",
+      "op": "eq",
+      "value": true
+     },
+     {
+      "type": "project",
+      "path": "settings.advanced.variance.bangle",
+      "op": "approx",
+      "value": 40,
+      "tol": 0.2
+     },
+     {
+      "type": "project",
+      "path": "settings.advanced.variance.bfrac",
+      "op": "approx",
+      "value": 0.5,
+      "tol": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "compare",
+   "title": "Run again and compare the FOM",
+   "page": "Run",
+   "target": "runSimulation",
+   "instruction": "Run again with the same particles and batches. Read R and T at the same voxel and compute the FOM. The reference runs gave R = {{shield.rel_sb|.2f}} with source biasing against {{shield.rel_analog|.2f}} analog, and a FOM gain of {{shield.gain|.1f}} (seed-to-seed FOM spreads of {{shield.fom_analog_spread_pct|.0f}} and {{shield.fom_sb_spread_pct|.0f}} percent), so the gain is suggestive and not precise. The two dose values should agree within their errors: {{shield.mean_analog|.3e}} (analog) and {{shield.mean_sb|.3e}} (biased) pSv per source particle.",
+   "why": "A variance-reduction method is worth using only if the FOM rises. It must also leave the mean unchanged: a biased method that shifts the mean is wrong, not faster. Check both.",
+   "check": {
+    "type": "results"
+   }
+  },
+  {
+   "id": "windows",
+   "title": "Optional: try weight windows",
+   "page": "Setup",
+   "target": "setup_windows",
+   "instruction": "Select Weight windows, set Mesh cells X, Y and Z to 3, 3 and 20, keep source biasing on, and run 5000 particles per batch for 10 batches. The reference run gave R = {{shield.rel_ww|.2f}}.",
+   "why": "Weight windows split photons moving towards the detector and kill ones moving away. Here the windows are generated from a few early realizations and cost about {{shield.ww_cost|.0f}} times as much per history as the analog run, so the reference FOM was {{shield.ww_vs_analog}} the analog value. That is a result for this model and statistics; a better mesh or more realizations may change it."
+  },
+  {
+   "id": "limits",
+   "title": "What to report",
+   "page": "",
+   "instruction": "Report the model (geometry, materials, library), the dose in the voxel with its relative error, the number of histories, the FOM, and the methods used.",
+   "why": "A result is reproducible only when its statistical error and method are stated."
+  }
+ ],
+ "expected": [
+  {
+   "metric": "dose_point",
+   "value": "{{shield.mean_sb}}",
+   "sigma": "{{shield.mean_sb_sigma}}"
+  }
+ ]
+}
