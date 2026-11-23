@@ -1,0 +1,41 @@
+{
+ "k": [
+  0.8334871470998266,
+  0.9367236827806871,
+  1.001577559990471,
+  1.0307036296228875,
+  1.039242250499507,
+  1.050554852761097,
+  1.0560882197019779,
+  1.0608716996042369
+ ],
+ "sigma": [
+  0.0015226947200176486,
+  0.0025315607321713643,
+  0.002158154203539299,
+  0.002203887560101852,
+  0.001781372310420493,
+  0.0019407344918979568,
+  0.0019652396204075553,
+  0.001988440967297958
+ ],
+ "rod_cm": [
+  9.375,
+  28.125,
+  46.875,
+  65.625,
+  84.375,
+  103.125,
+  121.875,
+  140.625
+ ],
+ "crit_cm": 46.418909306676426,
+ "fuel_pins": 460,
+ "rods": 29,
+ "seconds": 544.9706803319999,
+ "minutes_run": 9,
+ "histories_m": 3.2,
+ "openmc": [],
+ "openmc_summary": "not done for this model, so the k values above are not checked against another code. The same KEFF engine agreed with OpenMC within statistics on a bare and a reflected uranium sphere.",
+ "openmc_max_sigma": NaN
+}
