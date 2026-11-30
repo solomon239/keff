@@ -1,0 +1,187 @@
+{
+    "background": {
+        "components": [
+            {
+                "percent": 100,
+                "species": "H1"
+            }
+        ],
+        "density": 1e-12,
+        "density_unit": "g/cm3",
+        "formula": "",
+        "hole": false,
+        "input": "isotopes",
+        "percent_mode": "atom",
+        "preset": "",
+        "thermal": [
+        ]
+    },
+    "bodies": [
+        {
+            "auto_name": false,
+            "children": [
+            ],
+            "euler": [
+                0,
+                0,
+                0
+            ],
+            "id": 1,
+            "kind": 0,
+            "material": {
+                "components": [
+                    {
+                        "percent": 93.71,
+                        "species": "U235"
+                    },
+                    {
+                        "percent": 5.27,
+                        "species": "U238"
+                    },
+                    {
+                        "percent": 1.02,
+                        "species": "U234"
+                    }
+                ],
+                "density": 18.74,
+                "density_unit": "g/cm3",
+                "formula": "",
+                "hole": false,
+                "input": "isotopes",
+                "percent_mode": "weight",
+                "preset": "",
+                "thermal": [
+                ]
+            },
+            "mirror": [
+                1,
+                1,
+                1
+            ],
+            "motions": [
+            ],
+            "name": "Fuel sphere",
+            "params": [
+                8.7407,
+                0,
+                0,
+                0
+            ],
+            "pivot": [
+                0,
+                0,
+                0
+            ],
+            "position": [
+                0,
+                0,
+                -8.7407
+            ],
+            "primitive": "sphere",
+            "source": {
+                "angle": 0,
+                "beam_radius": 0,
+                "cone_half_angle": 30,
+                "direction": [
+                    0,
+                    0,
+                    1
+                ],
+                "emission_nuclide": "",
+                "enabled": false,
+                "energy_mev": 1,
+                "fission_nuclide": "U235",
+                "intensity": 1000000,
+                "ion_a": 12,
+                "ion_z": 6,
+                "lines": [
+                ],
+                "particle": 0,
+                "spectrum": 0,
+                "start": 0,
+                "stop": 1,
+                "temperature": 293.6,
+                "timed": false,
+                "watt_a": 0.988,
+                "watt_b": 2.249
+            },
+            "visible": true
+        }
+    ],
+    "format": "KEFF Simulation",
+    "mode": "eigenvalue",
+    "next_id": 2,
+    "settings": {
+        "advanced": {
+            "dbrc": false,
+            "dbrc_emax": 1000,
+            "dbrc_emin": 0.01,
+            "dbrc_nuclides": [
+            ],
+            "neutron_photons": false,
+            "temperature": 293.6,
+            "temperature_method": "nearest",
+            "temperature_tolerance": 10,
+            "variance": {
+                "bangle": 30,
+                "bfrac": 0.5,
+                "bias": false,
+                "bx": 0,
+                "by": 0,
+                "bz": 1,
+                "ckpt_collision": true,
+                "ckpt_surface": false,
+                "cutoff": 0.25,
+                "emax": 20000000,
+                "emin": 1e-05,
+                "groups": 1,
+                "interval": 1,
+                "lower": [
+                ],
+                "max_lb": 1,
+                "max_split": 10,
+                "nx": 10,
+                "ny": 10,
+                "nz": 10,
+                "realizations": 5,
+                "surv_ratio": 3,
+                "survival": false,
+                "survive": 1,
+                "threshold": 1,
+                "upper": 5,
+                "ww": false
+            }
+        },
+        "batches": 150,
+        "brems": true,
+        "decay": false,
+        "inactive": 40,
+        "ionSingleScattering": true,
+        "particles": 10000,
+        "reactions": false,
+        "seed": 1,
+        "steps": 20,
+        "t_end": 10,
+        "t_start": 0,
+        "transportElectrons": false,
+        "transportIons": false
+    },
+    "tallies": [
+        {
+            "component": 2,
+            "dose_geometry": "ISO",
+            "e_max": 20000000,
+            "e_min": 0,
+            "energy_groups": 1,
+            "name": "Fission rate",
+            "particles": [
+                "Neutron"
+            ],
+            "reaction_mt": 18,
+            "resolution": 20,
+            "score": "fission"
+        }
+    ],
+    "title": "Bare HEU sphere",
+    "version": 1
+}
