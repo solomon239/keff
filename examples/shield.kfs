@@ -1,0 +1,391 @@
+{
+    "background": {
+        "components": [
+            {
+                "percent": 0.46709999999999996,
+                "species": "Ar"
+            },
+            {
+                "percent": 0.015,
+                "species": "C"
+            },
+            {
+                "percent": 78.44290000000001,
+                "species": "N"
+            },
+            {
+                "percent": 21.075,
+                "species": "O"
+            }
+        ],
+        "density": 0.001205,
+        "density_unit": "g/cm3",
+        "formula": "",
+        "hole": false,
+        "input": "isotopes",
+        "percent_mode": "atom",
+        "preset": "Air (dry, near sea level)",
+        "thermal": [
+        ]
+    },
+    "bodies": [
+        {
+            "auto_name": false,
+            "children": [
+            ],
+            "euler": [
+                0,
+                0,
+                0
+            ],
+            "id": 1,
+            "kind": 2,
+            "material": {
+                "components": [
+                ],
+                "density": 0,
+                "density_unit": "g/cm3",
+                "formula": "",
+                "hole": false,
+                "input": "isotopes",
+                "percent_mode": "atom",
+                "preset": "",
+                "thermal": [
+                ]
+            },
+            "mirror": [
+                1,
+                1,
+                1
+            ],
+            "motions": [
+            ],
+            "name": "Co-60 source",
+            "params": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "pivot": [
+                0,
+                0,
+                0
+            ],
+            "position": [
+                0,
+                0,
+                0
+            ],
+            "primitive": "cuboid",
+            "source": {
+                "angle": 0,
+                "beam_radius": 0,
+                "cone_half_angle": 30,
+                "direction": [
+                    0,
+                    0,
+                    1
+                ],
+                "emission_nuclide": "Co60",
+                "enabled": true,
+                "energy_mev": 1,
+                "fission_nuclide": "U235",
+                "intensity": 37000000000,
+                "ion_a": 12,
+                "ion_z": 6,
+                "lines": [
+                ],
+                "particle": 3,
+                "spectrum": 5,
+                "start": 0,
+                "stop": 1,
+                "temperature": 293.6,
+                "timed": false,
+                "watt_a": 0.988,
+                "watt_b": 2.249
+            },
+            "visible": true
+        },
+        {
+            "auto_name": false,
+            "children": [
+            ],
+            "euler": [
+                0,
+                0,
+                0
+            ],
+            "id": 2,
+            "kind": 0,
+            "material": {
+                "components": [
+                    {
+                        "percent": 3.1850000000000005,
+                        "species": "Al"
+                    },
+                    {
+                        "percent": 3.8876,
+                        "species": "Ca"
+                    },
+                    {
+                        "percent": 0.4171,
+                        "species": "Fe"
+                    },
+                    {
+                        "percent": 10.3584,
+                        "species": "H"
+                    },
+                    {
+                        "percent": 0.9244,
+                        "species": "K"
+                    },
+                    {
+                        "percent": 0.1982,
+                        "species": "Mg"
+                    },
+                    {
+                        "percent": 1.3974,
+                        "species": "Na"
+                    },
+                    {
+                        "percent": 58.480900000000005,
+                        "species": "O"
+                    },
+                    {
+                        "percent": 0.07519999999999999,
+                        "species": "S"
+                    },
+                    {
+                        "percent": 21.0759,
+                        "species": "Si"
+                    }
+                ],
+                "density": 2.35,
+                "density_unit": "g/cm3",
+                "formula": "",
+                "hole": false,
+                "input": "isotopes",
+                "percent_mode": "atom",
+                "preset": "Concrete, Ordinary (NBS 04)",
+                "thermal": [
+                ]
+            },
+            "mirror": [
+                1,
+                1,
+                1
+            ],
+            "motions": [
+            ],
+            "name": "Concrete wall",
+            "params": [
+                300,
+                300,
+                60,
+                0
+            ],
+            "pivot": [
+                0,
+                0,
+                0
+            ],
+            "position": [
+                0,
+                0,
+                100
+            ],
+            "primitive": "cuboid",
+            "source": {
+                "angle": 0,
+                "beam_radius": 0,
+                "cone_half_angle": 30,
+                "direction": [
+                    0,
+                    0,
+                    1
+                ],
+                "emission_nuclide": "",
+                "enabled": false,
+                "energy_mev": 1,
+                "fission_nuclide": "U235",
+                "intensity": 1000000,
+                "ion_a": 12,
+                "ion_z": 6,
+                "lines": [
+                ],
+                "particle": 0,
+                "spectrum": 0,
+                "start": 0,
+                "stop": 1,
+                "temperature": 293.6,
+                "timed": false,
+                "watt_a": 0.988,
+                "watt_b": 2.249
+            },
+            "visible": true
+        },
+        {
+            "auto_name": false,
+            "children": [
+            ],
+            "euler": [
+                0,
+                0,
+                0
+            ],
+            "id": 3,
+            "kind": 0,
+            "material": {
+                "components": [
+                    {
+                        "percent": 66.6667,
+                        "species": "H"
+                    },
+                    {
+                        "percent": 33.3333,
+                        "species": "O"
+                    }
+                ],
+                "density": 0.997,
+                "density_unit": "g/cm3",
+                "formula": "",
+                "hole": false,
+                "input": "isotopes",
+                "percent_mode": "atom",
+                "preset": "Water, Liquid",
+                "thermal": [
+                ]
+            },
+            "mirror": [
+                1,
+                1,
+                1
+            ],
+            "motions": [
+            ],
+            "name": "Detector phantom",
+            "params": [
+                100,
+                100,
+                20,
+                0
+            ],
+            "pivot": [
+                0,
+                0,
+                0
+            ],
+            "position": [
+                0,
+                0,
+                180
+            ],
+            "primitive": "cuboid",
+            "source": {
+                "angle": 0,
+                "beam_radius": 0,
+                "cone_half_angle": 30,
+                "direction": [
+                    0,
+                    0,
+                    1
+                ],
+                "emission_nuclide": "",
+                "enabled": false,
+                "energy_mev": 1,
+                "fission_nuclide": "U235",
+                "intensity": 1000000,
+                "ion_a": 12,
+                "ion_z": 6,
+                "lines": [
+                ],
+                "particle": 0,
+                "spectrum": 0,
+                "start": 0,
+                "stop": 1,
+                "temperature": 293.6,
+                "timed": false,
+                "watt_a": 0.988,
+                "watt_b": 2.249
+            },
+            "visible": true
+        }
+    ],
+    "format": "KEFF Simulation",
+    "mode": "steady",
+    "next_id": 4,
+    "settings": {
+        "advanced": {
+            "dbrc": false,
+            "dbrc_emax": 1000,
+            "dbrc_emin": 0.01,
+            "dbrc_nuclides": [
+            ],
+            "neutron_photons": false,
+            "temperature": 293.6,
+            "temperature_method": "nearest",
+            "temperature_tolerance": 10,
+            "variance": {
+                "bangle": 40,
+                "bfrac": 0.5,
+                "bias": true,
+                "bx": 0,
+                "by": 0,
+                "bz": 1,
+                "ckpt_collision": true,
+                "ckpt_surface": false,
+                "cutoff": 0.25,
+                "emax": 20000000,
+                "emin": 1e-05,
+                "groups": 1,
+                "interval": 1,
+                "lower": [
+                ],
+                "max_lb": 1,
+                "max_split": 10,
+                "nx": 12,
+                "ny": 12,
+                "nz": 12,
+                "realizations": 5,
+                "surv_ratio": 3,
+                "survival": false,
+                "survive": 1,
+                "threshold": 1,
+                "upper": 5,
+                "ww": false
+            }
+        },
+        "batches": 10,
+        "brems": true,
+        "decay": false,
+        "inactive": 0,
+        "ionSingleScattering": true,
+        "particles": 200000,
+        "reactions": false,
+        "seed": 1,
+        "steps": 20,
+        "t_end": 10,
+        "t_start": 0,
+        "transportElectrons": false,
+        "transportIons": false
+    },
+    "tallies": [
+        {
+            "component": 2,
+            "dose_geometry": "ISO",
+            "e_max": 20000000,
+            "e_min": 0,
+            "energy_groups": 1,
+            "name": "Dose",
+            "particles": [
+                "Photon"
+            ],
+            "reaction_mt": 18,
+            "resolution": 20,
+            "score": "dose"
+        }
+    ],
+    "title": "Co-60 behind a concrete wall",
+    "version": 1
+}
