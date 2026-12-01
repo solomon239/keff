@@ -1,0 +1,500 @@
+{
+    "background": {
+        "components": [
+            {
+                "percent": 100,
+                "species": "H1"
+            }
+        ],
+        "density": 1e-12,
+        "density_unit": "g/cm3",
+        "formula": "",
+        "hole": false,
+        "input": "isotopes",
+        "percent_mode": "atom",
+        "preset": "",
+        "thermal": [
+        ]
+    },
+    "bodies": [
+        {
+            "auto_name": false,
+            "children": [
+            ],
+            "euler": [
+                0,
+                0,
+                0
+            ],
+            "id": 1,
+            "kind": 3,
+            "material": {
+                "components": [
+                ],
+                "density": 0,
+                "density_unit": "g/cm3",
+                "formula": "",
+                "hole": false,
+                "input": "isotopes",
+                "percent_mode": "atom",
+                "preset": "",
+                "thermal": [
+                ]
+            },
+            "mirror": [
+                1,
+                1,
+                1
+            ],
+            "motions": [
+            ],
+            "name": "Alpha beam",
+            "params": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "pivot": [
+                0,
+                0,
+                0
+            ],
+            "position": [
+                0,
+                0,
+                -4
+            ],
+            "primitive": "cuboid",
+            "source": {
+                "angle": 0,
+                "beam_radius": 0.05,
+                "cone_half_angle": 30,
+                "direction": [
+                    0,
+                    0,
+                    1
+                ],
+                "emission_nuclide": "",
+                "enabled": true,
+                "energy_mev": 5.486,
+                "fission_nuclide": "U235",
+                "intensity": 1000000,
+                "ion_a": 12,
+                "ion_z": 6,
+                "lines": [
+                ],
+                "particle": 4,
+                "spectrum": 0,
+                "start": 0,
+                "stop": 1,
+                "temperature": 293.6,
+                "timed": false,
+                "watt_a": 0.988,
+                "watt_b": 2.249
+            },
+            "visible": true
+        },
+        {
+            "auto_name": false,
+            "children": [
+            ],
+            "euler": [
+                0,
+                0,
+                0
+            ],
+            "id": 2,
+            "kind": 0,
+            "material": {
+                "components": [
+                    {
+                        "percent": 100,
+                        "species": "Au"
+                    }
+                ],
+                "density": 19.32,
+                "density_unit": "g/cm3",
+                "formula": "",
+                "hole": false,
+                "input": "isotopes",
+                "percent_mode": "atom",
+                "preset": "",
+                "thermal": [
+                ]
+            },
+            "mirror": [
+                1,
+                1,
+                1
+            ],
+            "motions": [
+            ],
+            "name": "Gold foil",
+            "params": [
+                4,
+                4,
+                2e-04,
+                0
+            ],
+            "pivot": [
+                0,
+                0,
+                0
+            ],
+            "position": [
+                0,
+                0,
+                0
+            ],
+            "primitive": "cuboid",
+            "source": {
+                "angle": 0,
+                "beam_radius": 0,
+                "cone_half_angle": 30,
+                "direction": [
+                    0,
+                    0,
+                    1
+                ],
+                "emission_nuclide": "",
+                "enabled": false,
+                "energy_mev": 1,
+                "fission_nuclide": "U235",
+                "intensity": 1000000,
+                "ion_a": 12,
+                "ion_z": 6,
+                "lines": [
+                ],
+                "particle": 0,
+                "spectrum": 0,
+                "start": 0,
+                "stop": 1,
+                "temperature": 293.6,
+                "timed": false,
+                "watt_a": 0.988,
+                "watt_b": 2.249
+            },
+            "visible": true
+        },
+        {
+            "auto_name": false,
+            "children": [
+                {
+                    "auto_name": false,
+                    "children": [
+                    ],
+                    "euler": [
+                        0,
+                        0,
+                        0
+                    ],
+                    "id": 4,
+                    "kind": 0,
+                    "material": {
+                        "components": [
+                            {
+                                "percent": 100,
+                                "species": "Si"
+                            }
+                        ],
+                        "density": 2.33,
+                        "density_unit": "g/cm3",
+                        "formula": "",
+                        "hole": false,
+                        "input": "isotopes",
+                        "percent_mode": "atom",
+                        "preset": "",
+                        "thermal": [
+                        ]
+                    },
+                    "mirror": [
+                        1,
+                        1,
+                        1
+                    ],
+                    "motions": [
+                    ],
+                    "name": "Shell outer",
+                    "params": [
+                        6,
+                        0,
+                        0,
+                        0
+                    ],
+                    "pivot": [
+                        0,
+                        0,
+                        0
+                    ],
+                    "position": [
+                        0,
+                        0,
+                        -6
+                    ],
+                    "primitive": "sphere",
+                    "source": {
+                        "angle": 0,
+                        "beam_radius": 0,
+                        "cone_half_angle": 30,
+                        "direction": [
+                            0,
+                            0,
+                            1
+                        ],
+                        "emission_nuclide": "",
+                        "enabled": false,
+                        "energy_mev": 1,
+                        "fission_nuclide": "U235",
+                        "intensity": 1000000,
+                        "ion_a": 12,
+                        "ion_z": 6,
+                        "lines": [
+                        ],
+                        "particle": 0,
+                        "spectrum": 0,
+                        "start": 0,
+                        "stop": 1,
+                        "temperature": 293.6,
+                        "timed": false,
+                        "watt_a": 0.988,
+                        "watt_b": 2.249
+                    },
+                    "visible": true
+                },
+                {
+                    "auto_name": false,
+                    "children": [
+                    ],
+                    "euler": [
+                        0,
+                        0,
+                        0
+                    ],
+                    "id": 5,
+                    "kind": 0,
+                    "material": {
+                        "components": [
+                        ],
+                        "density": 0,
+                        "density_unit": "g/cm3",
+                        "formula": "",
+                        "hole": true,
+                        "input": "isotopes",
+                        "percent_mode": "atom",
+                        "preset": "",
+                        "thermal": [
+                        ]
+                    },
+                    "mirror": [
+                        1,
+                        1,
+                        1
+                    ],
+                    "motions": [
+                    ],
+                    "name": "Shell hole",
+                    "params": [
+                        5.5,
+                        0,
+                        0,
+                        0
+                    ],
+                    "pivot": [
+                        0,
+                        0,
+                        0
+                    ],
+                    "position": [
+                        0,
+                        0,
+                        -5.5
+                    ],
+                    "primitive": "sphere",
+                    "source": {
+                        "angle": 0,
+                        "beam_radius": 0,
+                        "cone_half_angle": 30,
+                        "direction": [
+                            0,
+                            0,
+                            1
+                        ],
+                        "emission_nuclide": "",
+                        "enabled": false,
+                        "energy_mev": 1,
+                        "fission_nuclide": "U235",
+                        "intensity": 1000000,
+                        "ion_a": 12,
+                        "ion_z": 6,
+                        "lines": [
+                        ],
+                        "particle": 0,
+                        "spectrum": 0,
+                        "start": 0,
+                        "stop": 1,
+                        "temperature": 293.6,
+                        "timed": false,
+                        "watt_a": 0.988,
+                        "watt_b": 2.249
+                    },
+                    "visible": true
+                }
+            ],
+            "euler": [
+                0,
+                0,
+                0
+            ],
+            "id": 3,
+            "kind": 1,
+            "material": {
+                "components": [
+                    {
+                        "percent": 100,
+                        "species": "Si"
+                    }
+                ],
+                "density": 2.33,
+                "density_unit": "g/cm3",
+                "formula": "",
+                "hole": false,
+                "input": "isotopes",
+                "percent_mode": "atom",
+                "preset": "",
+                "thermal": [
+                ]
+            },
+            "mirror": [
+                1,
+                1,
+                1
+            ],
+            "motions": [
+            ],
+            "name": "Detector shell",
+            "params": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "pivot": [
+                0,
+                0,
+                0
+            ],
+            "position": [
+                0,
+                0,
+                0
+            ],
+            "primitive": "cuboid",
+            "source": {
+                "angle": 0,
+                "beam_radius": 0,
+                "cone_half_angle": 30,
+                "direction": [
+                    0,
+                    0,
+                    1
+                ],
+                "emission_nuclide": "",
+                "enabled": false,
+                "energy_mev": 1,
+                "fission_nuclide": "U235",
+                "intensity": 1000000,
+                "ion_a": 12,
+                "ion_z": 6,
+                "lines": [
+                ],
+                "particle": 0,
+                "spectrum": 0,
+                "start": 0,
+                "stop": 1,
+                "temperature": 293.6,
+                "timed": false,
+                "watt_a": 0.988,
+                "watt_b": 2.249
+            },
+            "visible": true
+        }
+    ],
+    "format": "KEFF Simulation",
+    "length_unit": "um",
+    "mode": "steady",
+    "next_id": 6,
+    "settings": {
+        "advanced": {
+            "dbrc": false,
+            "dbrc_emax": 1000,
+            "dbrc_emin": 0.01,
+            "dbrc_nuclides": [
+            ],
+            "neutron_photons": false,
+            "temperature": 293.6,
+            "temperature_method": "nearest",
+            "temperature_tolerance": 10,
+            "variance": {
+                "bangle": 30,
+                "bfrac": 0.5,
+                "bias": false,
+                "bx": 0,
+                "by": 0,
+                "bz": 1,
+                "ckpt_collision": true,
+                "ckpt_surface": false,
+                "cutoff": 0.25,
+                "emax": 20000000,
+                "emin": 1e-05,
+                "groups": 1,
+                "interval": 1,
+                "lower": [
+                ],
+                "max_lb": 1,
+                "max_split": 10,
+                "nx": 10,
+                "ny": 10,
+                "nz": 10,
+                "realizations": 5,
+                "surv_ratio": 3,
+                "survival": false,
+                "survive": 1,
+                "threshold": 1,
+                "upper": 5,
+                "ww": false
+            }
+        },
+        "batches": 5,
+        "brems": true,
+        "decay": false,
+        "inactive": 0,
+        "ionSingleScattering": true,
+        "particles": 50000,
+        "reactions": false,
+        "seed": 1,
+        "steps": 20,
+        "t_end": 10,
+        "t_start": 0,
+        "transportElectrons": false,
+        "transportIons": true
+    },
+    "tallies": [
+        {
+            "component": 2,
+            "dose_geometry": "ISO",
+            "e_max": 20000000,
+            "e_min": 0,
+            "energy_groups": 1,
+            "name": "Energy deposited",
+            "particles": [
+                "Alpha"
+            ],
+            "reaction_mt": 18,
+            "resolution": 40,
+            "score": "heating"
+        }
+    ],
+    "title": "Alpha particles on a gold foil",
+    "version": 1
+}
