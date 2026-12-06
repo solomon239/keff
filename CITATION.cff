@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "KEFF: a graphical Monte Carlo transport code for neutrons, photons and charged particles"
+type: software
+version: 0.5.1
+date-released: 2026-12-17
+license: MIT
+url: "https://keff-official.web.app"
+authors:
+  - family-names: Lim
+    given-names: Solomon
+abstract: >-
+  KEFF is a Monte Carlo radiation transport program for neutrons, photons and
+  charged particles with a graphical model editor and an integrated results
+  viewer. It reads nuclear data in the OpenMC HDF5 format and provides
+  eigenvalue, fixed-source and time-dependent calculations.
+keywords:
+  - Monte Carlo
+  - radiation transport
+  - neutron transport
+  - criticality
+  - nuclear engineering
+  - shielding
