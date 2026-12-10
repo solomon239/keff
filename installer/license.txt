@@ -1,0 +1,31 @@
+MIT License
+
+Copyright (c) 2026 Solomon Lim
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Intended use (informational; not a condition of the licence)
+
+KEFF computes neutron, photon and charged-particle transport. Results depend on the model, the nuclear data and the settings chosen by the user and shall be assessed by a qualified person before use. The software has not been qualified for the design, licensing, safety analysis or operation of a nuclear facility, or for any application in which a failure of the software could cause death, personal injury or environmental damage.
+
+KEFF does not contain nuclear cross-section data. The user obtains a library in the OpenMC HDF5 format separately and is responsible for compliance with the terms of that library and with applicable export control regulations.
+
+Third-party components are provided under their own licences, reproduced in THIRD_PARTY_NOTICES.md.
+
+Information about KEFF and its releases is available at https://keff-official.web.app.
