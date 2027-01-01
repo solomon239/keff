@@ -31,7 +31,7 @@ jobs:
 
       - name: Install HDF5, zlib and OpenCASCADE
         run: |
-          vcpkg install hdf5:x64-windows zlib:x64-windows opencascade:x64-windows
+          & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install hdf5:x64-windows zlib:x64-windows opencascade:x64-windows
           if ($LASTEXITCODE -ne 0) { throw "vcpkg install failed" }
 
       - name: Configure
