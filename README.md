@@ -16,6 +16,8 @@ KEFF is a Monte Carlo radiation transport program for neutrons, photons and char
 
 Official website and downloads: **[keff-official.web.app](https://keff-official.web.app)**
 
+Read more about the KEFF software: **[https://doi.org/10.13140/RG.2.2.28390.25926](https://doi.org/10.13140/RG.2.2.28390.25926)**
+
 ![The KEFF results viewer: cutaway of the fission rate in a bare highly enriched uranium sphere](docs/images/cutaway.webp)
 
 ## Statement of need
