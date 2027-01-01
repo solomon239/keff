@@ -62,7 +62,7 @@ std::vector<Segment> featureEdges(const Project& project, double time, double cr
     const double cosLimit = std::cos(radians(creaseDegrees));
     std::vector<Segment> out;
     for (const LeafInstance& leaf : leaves) {
-        const auto mesh = scene::meshFor(leaf.body->primitive, leaf.body->params);
+        const auto mesh = scene::meshFor(*leaf.body);
         std::unordered_map<EdgeKey, EdgeRecord, EdgeHash> edges;
         for (std::size_t i = 0; i + 2 < mesh->indices.size(); i += 3) {
             const Vec3 p[3] = {leaf.world.apply(mesh->position(mesh->indices[i])), leaf.world.apply(mesh->position(mesh->indices[i + 1])),
@@ -96,7 +96,7 @@ std::vector<Segment> planeSection(const Project& project, double time, int axis,
     leavesOf(project, time, leaves);
     std::vector<Segment> out;
     for (const LeafInstance& leaf : leaves) {
-        const auto mesh = scene::meshFor(leaf.body->primitive, leaf.body->params);
+        const auto mesh = scene::meshFor(*leaf.body);
         for (std::size_t i = 0; i + 2 < mesh->indices.size(); i += 3) {
             const Vec3 p[3] = {leaf.world.apply(mesh->position(mesh->indices[i])), leaf.world.apply(mesh->position(mesh->indices[i + 1])),
                                leaf.world.apply(mesh->position(mesh->indices[i + 2]))};

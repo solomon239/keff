@@ -10,6 +10,13 @@ Region Region::leaf(const Surface& surface, int sense) {
     return r;
 }
 
+Region Region::meshSolid(std::shared_ptr<const MeshSurface> surface) {
+    Region r;
+    r.op = Op::Mesh;
+    r.mesh = std::move(surface);
+    return r;
+}
+
 Region Region::halfspace(const Vec3& normal, double offset) {
     return leaf(Surface::plane(normal, offset), -1);
 }
@@ -58,12 +65,15 @@ bool Region::contains(const Vec3& r) const {
         return false;
     case Op::Not:
         return !children.front().contains(r);
+    case Op::Mesh:
+        return mesh->contains(r);
     }
     return false;
 }
 
 double Region::distanceToBoundary(const Vec3& r, const Vec3& u) const {
     if (op == Op::Leaf) return surface.distance(r, u, false);
+    if (op == Op::Mesh) return mesh->distance(r, u);
     double best = kInf;
     for (const Region& c : children) best = std::min(best, c.distanceToBoundary(r, u));
     return best;
@@ -99,6 +109,8 @@ bool Region::containsDirectional(const Vec3& r, const Vec3& u, int crossedId) co
         return false;
     case Op::Not:
         return !children.front().containsDirectional(r, u, crossedId);
+    case Op::Mesh:
+        return mesh->containsDirectional(r, u);
     }
     return false;
 }
@@ -106,6 +118,11 @@ bool Region::containsDirectional(const Vec3& r, const Vec3& u, int crossedId) co
 double Region::nextBoundary(const Vec3& r, const Vec3& u, int lastId, int* hitId) const {
     if (op == Op::Leaf) {
         const double d = surface.distance(r, u, surfaceId == lastId);
+        if (d < kInf && hitId) *hitId = surfaceId;
+        return d;
+    }
+    if (op == Op::Mesh) {
+        const double d = mesh->distance(r, u);
         if (d < kInf && hitId) *hitId = surfaceId;
         return d;
     }
@@ -122,7 +139,7 @@ double Region::nextBoundary(const Vec3& r, const Vec3& u, int lastId, int* hitId
 }
 
 void Region::assignSurfaceIds(Region& region, int& counter) {
-    if (region.op == Op::Leaf) region.surfaceId = ++counter;
+    if (region.op == Op::Leaf || region.op == Op::Mesh) region.surfaceId = ++counter;
     for (Region& c : region.children) assignSurfaceIds(c, counter);
 }
 

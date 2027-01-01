@@ -228,7 +228,7 @@ void Project::reassignIds(Body& body) {
     for (Body& c : body.children) reassignIds(c);
 }
 
-QJsonObject bodyToJson(const Body& b) {
+QJsonObject bodyToJson(const Body& b, bool embedGeometry) {
     QJsonObject o;
     o["id"] = b.id;
     o["kind"] = static_cast<int>(b.kind);
@@ -236,6 +236,11 @@ QJsonObject bodyToJson(const Body& b) {
     o["auto_name"] = b.autoName;
     o["visible"] = b.visible;
     o["primitive"] = primitives::kindKey(b.primitive);
+    if (b.geometry) {
+        QJsonObject g{{"key", b.geometry->key()}};
+        if (embedGeometry) g["data"] = QString::fromLatin1(b.geometry->encoded());
+        o["geometry"] = g;
+    }
     o["params"] = QJsonArray{b.params[0], b.params[1], b.params[2], b.params[3]};
     o["position"] = vecToJson(b.transform.position);
     o["euler"] = vecToJson(b.transform.euler);
@@ -247,7 +252,7 @@ QJsonObject bodyToJson(const Body& b) {
     for (const Motion& m : b.motions) motions.append(m.toJson());
     o["motions"] = motions;
     QJsonArray kids;
-    for (const Body& c : b.children) kids.append(bodyToJson(c));
+    for (const Body& c : b.children) kids.append(bodyToJson(c, embedGeometry));
     o["children"] = kids;
     return o;
 }
@@ -261,6 +266,11 @@ Body bodyFromJson(const QJsonObject& o) {
     b.visible = o.value("visible").toBool(true);
     bool ok = false;
     b.primitive = primitives::kindFromKey(o.value("primitive").toString(), &ok);
+    if (o.contains("geometry")) {
+        const QJsonObject g = o.value("geometry").toObject();
+        b.geometry = SolidAsset::find(g.value("key").toString());
+        if (!b.geometry) b.geometry = SolidAsset::decode(g.value("data").toString().toLatin1());
+    }
     const QJsonArray p = o.value("params").toArray();
     for (int i = 0; i < 4 && i < p.size(); ++i) b.params[i] = p[i].toDouble();
     b.transform.position = vecFromJson(o.value("position"));
@@ -274,7 +284,7 @@ Body bodyFromJson(const QJsonObject& o) {
     return b;
 }
 
-QJsonObject Project::toJson() const {
+QJsonObject Project::toJson(bool embedGeometry) const {
     QJsonObject o;
     o["format"] = "KEFF Simulation";
     o["version"] = 1;
@@ -314,7 +324,7 @@ QJsonObject Project::toJson() const {
     }
     o["tallies"] = tallyArray;
     QJsonArray bodyArray;
-    for (const Body& b : bodies) bodyArray.append(bodyToJson(b));
+    for (const Body& b : bodies) bodyArray.append(bodyToJson(b, embedGeometry));
     o["bodies"] = bodyArray;
     return o;
 }

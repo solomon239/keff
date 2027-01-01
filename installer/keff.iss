@@ -1,5 +1,5 @@
 #define AppName "KEFF"
-#define AppVersion "0.5.1"
+#define AppVersion "0.6.0"
 #define AppPublisher "Solomon Lim"
 #define AppUrl "https://keff-official.web.app"
 #define AppExe "keff.exe"

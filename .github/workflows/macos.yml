@@ -1,0 +1,162 @@
+name: macOS installers
+
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: "Edition: gamma = without nuclear data, alpha = with nuclear data"
+        type: choice
+        options: [gamma, alpha, both]
+        default: gamma
+      architecture:
+        description: "Which Macs to build for"
+        type: choice
+        options: [both, arm64, x86_64]
+        default: both
+      data_release_tag:
+        description: "Alpha: release of this repo that holds the nuclear data (see tools/macos/upload_nuclear_data.ps1)"
+        type: string
+        default: ""
+      data_url:
+        description: "Alpha: alternatively, a direct download URL of the nuclear data archive"
+        type: string
+        default: ""
+      skip_tests:
+        description: "Skip the portable tests (only if a test blocks the packaging)"
+        type: boolean
+        default: false
+      publish_release_tag:
+        description: "Optional: also attach the DMGs to this release (files over 1.9 GiB are split in parts)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          arm='{"arch":"arm64","runner":"macos-15"}'
+          intel='{"arch":"x86_64","runner":"macos-15-intel"}'
+          case "${{ inputs.architecture }}" in
+            arm64)  list="$arm" ;;
+            x86_64) list="$intel" ;;
+            *)      list="$arm,$intel" ;;
+          esac
+          echo "matrix={\"include\":[$list]}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.arch }}
+    needs: plan
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      EDITION: ${{ inputs.edition }}
+      GH_TOKEN: ${{ github.token }}
+      DATA_RELEASE_TAG: ${{ inputs.data_release_tag }}
+      DATA_URL: ${{ inputs.data_url }}
+      MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+      MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+      MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the inputs
+        run: |
+          if [ "$EDITION" != "gamma" ] && [ -z "$DATA_RELEASE_TAG" ] && [ -z "$DATA_URL" ]; then
+            echo "::error::The alpha edition needs data_release_tag or data_url."; exit 1
+          fi
+
+      - name: Free disk space
+        if: ${{ inputs.edition != 'gamma' }}
+        continue-on-error: true
+        run: |
+          df -h / | tail -1
+          sudo rm -rf "$HOME/Library/Android" "$HOME/Library/Developer/CoreSimulator" || true
+          current="$(xcode-select -p | sed -E 's#(/Applications/[^/]+\.app).*#\1#')"
+          for x in /Applications/Xcode*.app; do [ "$x" = "$current" ] || sudo rm -rf "$x"; done
+          df -h / | tail -1
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: 6.7.3
+          host: mac
+          target: desktop
+          arch: clang_64
+          cache: true
+
+      - name: Install build tools
+        run: brew install ninja
+
+      - name: Cache HDF5, OpenCASCADE and OpenMP builds
+        uses: actions/cache@v4
+        with:
+          path: build/macos-${{ matrix.arch }}/deps
+          key: macos-deps-${{ matrix.arch }}-${{ runner.os }}-${{ hashFiles('build_macos.sh') }}
+
+      - name: Fetch the nuclear data
+        id: data
+        if: ${{ inputs.edition != 'gamma' }}
+        run: tools/macos/fetch_data.sh "$RUNNER_TEMP/nuclear-data"
+
+      - name: Import the signing certificate
+        if: ${{ env.MACOS_CERT_P12_BASE64 != '' && env.MACOS_SIGN_IDENTITY != '' }}
+        run: |
+          KC="$RUNNER_TEMP/keff.keychain-db"; PW="$(uuidgen)"
+          echo "$MACOS_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$PW" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$PW" "$KC"
+          security import "$RUNNER_TEMP/cert.p12" -P "$MACOS_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -k "$PW" "$KC"
+          security list-keychains -d user -s "$KC" login.keychain
+          rm -f "$RUNNER_TEMP/cert.p12"
+
+      - name: Build and package
+        run: |
+          args=(--arch "${{ matrix.arch }}" --qt "$QT_ROOT_DIR" --edition "$EDITION")
+          if [ "${{ inputs.skip_tests }}" = "true" ]; then args+=(--skip-tests); fi
+          if [ "$EDITION" != "gamma" ]; then args+=(--data "${{ steps.data.outputs.data_dir }}" --data-move); fi
+          if [ -n "$MACOS_SIGN_IDENTITY" ] && [ -n "$MACOS_CERT_P12_BASE64" ]; then
+            args+=(--sign-identity "$MACOS_SIGN_IDENTITY")
+            if [ -n "$APPLE_ID" ] && [ -n "$APPLE_TEAM_ID" ] && [ -n "$APPLE_APP_PASSWORD" ]; then args+=(--notarize); fi
+          fi
+          ./build_macos.sh "${args[@]}"
+
+      - name: Upload the installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: KEFF-macOS-${{ matrix.arch }}
+          path: macos-dist/*.dmg
+          compression-level: 0
+          retention-days: 14
+
+      - name: Attach the installers to a release
+        if: ${{ inputs.publish_release_tag != '' }}
+        run: |
+          tag="${{ inputs.publish_release_tag }}"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --draft --title "KEFF macOS installers" --notes "macOS installers. Files named *.part-aa, *.part-ab, ... are one .dmg split for the 2 GiB limit; join them (copy /b on Windows, cat on macOS)."
+          cd macos-dist
+          for f in *.dmg; do
+            size=$(stat -f%z "$f")
+            if [ "$size" -gt 2040109465 ]; then
+              split -b 1900m -a 2 "$f" "$f.part-"
+              rm "$f"
+              gh release upload "$tag" "$f".part-* --clobber
+            else
+              gh release upload "$tag" "$f" --clobber
+            fi
+          done

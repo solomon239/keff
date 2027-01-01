@@ -174,7 +174,6 @@ int main(int argc, char** argv) {
         check(std::abs(extractField(synthetic, sr).stdev[0] - std::sqrt(2.0)) < 1e-12, "a subset uses only its own pairs");
     }
 
-
     {
         const char* files[] = {":/data/icrp116/photons.txt", ":/data/icrp116/neutrons.txt"};
         const char* names[] = {"Photon", "Neutron"};

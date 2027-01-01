@@ -6,3 +6,5 @@
 *.ico binary
 *.h5 binary
 *.kfs text
+
+*.sh text eol=lf

@@ -16,7 +16,6 @@ SLAB = [("U238", 0.0478)]
 HALF = 6.0
 YZ = 30.0
 
-
 def openmc_run(slab_x, particles, batches, inactive):
     with tempfile.TemporaryDirectory() as d:
         def mat(i, comps):
@@ -60,7 +59,6 @@ def openmc_run(slab_x, particles, batches, inactive):
             k = sp["k_combined"][:]
             return float(k[0]), float(k[1])
 
-
 def keff_moving(steps, start, delta, t_end, particles, batches, inactive, seed):
     out = subprocess.run([CASE, DATA, str(particles), str(batches), str(inactive), str(seed), str(steps), str(start), str(delta), str(t_end), "1"], capture_output=True, text=True)
     if out.returncode != 0:
@@ -72,7 +70,6 @@ def keff_moving(steps, start, delta, t_end, particles, batches, inactive, seed):
         if p[0] == "kstep":
             rows.append((float(p[2]), float(p[3]), float(p[4])))
     return rows
-
 
 def main():
     particles = int(sys.argv[1]) if len(sys.argv) > 1 else 20000
@@ -88,6 +85,5 @@ def main():
         worst = max(worst, abs(k - a) / sigma)
         print(f"step {i} slab centre x = {x:5.1f} cm  OpenMC {a:.5f} +- {ea:.5f}  KEFF {k:.5f} +- {e:.5f}  diff {(k - a) * 1e5:+6.0f} pcm  {(k - a) / sigma:+5.2f} sigma")
     print(f"largest deviation: {worst:.2f} sigma")
-
 
 main()

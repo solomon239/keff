@@ -3,7 +3,7 @@
   "@type": "SoftwareSourceCode",
   "name": "KEFF",
   "description": "A Monte Carlo radiation transport program for neutrons, photons and charged particles with a graphical model editor and an integrated results viewer.",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "license": "https://spdx.org/licenses/MIT",
   "url": "https://keff-official.web.app",
   "programmingLanguage": "C++",

@@ -50,7 +50,7 @@ int main(int argc, char** argv) {
     QApplication app(argc, argv);
     QApplication::setOrganizationName(QStringLiteral("KEFF"));
     QApplication::setApplicationName(QStringLiteral("KEFF"));
-    QApplication::setApplicationVersion(QStringLiteral("0.5.1"));
+    QApplication::setApplicationVersion(QStringLiteral("0.6.0"));
     theme::apply(app);
     NuclearLibrary::instance().autoDetect();
 

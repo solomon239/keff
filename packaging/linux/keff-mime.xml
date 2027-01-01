@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-keff-simulation">
+    <comment>KEFF Simulation</comment>
+    <glob pattern="*.kfs"/>
+    <icon name="keff"/>
+  </mime-type>
+  <mime-type type="application/x-keff-part">
+    <comment>KEFF Part</comment>
+    <glob pattern="*.kfp"/>
+    <icon name="keff"/>
+  </mime-type>
+  <mime-type type="application/x-keff-assembly">
+    <comment>KEFF Assembly</comment>
+    <glob pattern="*.kfa"/>
+    <icon name="keff"/>
+  </mime-type>
+  <mime-type type="application/x-keff-results">
+    <comment>KEFF Results</comment>
+    <glob pattern="*.kfr"/>
+    <icon name="keff"/>
+  </mime-type>
+</mime-info>

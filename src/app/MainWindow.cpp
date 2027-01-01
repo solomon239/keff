@@ -1,4 +1,5 @@
 #include "app/MainWindow.h"
+#include "app/ImportDialog.h"
 
 #include "app/CrashHandler.h"
 #include "app/HelpDialog.h"
@@ -209,7 +210,7 @@ void MainWindow::buildActions() {
     openAct_ = makeAction(QStringLiteral("&Open…"), QKeySequence::Open, icons::icon(I::Open), QStringLiteral("Open a project (.kfs)"));
     saveAct_ = makeAction(QStringLiteral("&Save"), QKeySequence::Save, icons::icon(I::Save), QStringLiteral("Save the project"));
     saveAsAct_ = makeAction(QStringLiteral("Save &As…"), QKeySequence(QStringLiteral("Ctrl+Shift+S")), QIcon(), QStringLiteral("Save the project under a new name"));
-    importAct_ = makeAction(QStringLiteral("&Import Part or Assembly…"), QKeySequence(QStringLiteral("Ctrl+I")), icons::icon(I::Import), QStringLiteral("Add a saved part (.kfp) or assembly (.kfa) to this project"));
+    importAct_ = makeAction(QStringLiteral("&Import Geometry, Part or Assembly…"), QKeySequence(QStringLiteral("Ctrl+I")), icons::icon(I::Import), QStringLiteral("Add STEP, IGES, BREP, STL, 3MF, OBJ or glTF/GLB geometry, or a saved part or assembly, to this project"));
     exportPartAct_ = makeAction(QStringLiteral("Save Selection as &Part (.kfp)…"), QKeySequence(), icons::icon(I::Export), QStringLiteral("Save the selected shape as a reusable part"));
     exportAsmAct_ = makeAction(QStringLiteral("Save Selection as &Assembly (.kfa)…"), QKeySequence(), icons::icon(I::Export), QStringLiteral("Save the selected shapes as a reusable assembly"));
     closeTabAct_ = makeAction(QStringLiteral("&Close Tab"), QKeySequence(QStringLiteral("Ctrl+W")), QIcon(), QStringLiteral("Close this project"));
@@ -576,7 +577,7 @@ void MainWindow::addDocument(Document* doc) {
 
 void MainWindow::openProject() {
     const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("Open"), QSettings().value(QStringLiteral("paths/last")).toString(),
-                                                      QStringLiteral("KEFF files (*.kfs *.kfp *.kfa *.kfr);;KEFF Simulation (*.kfs);;KEFF Part (*.kfp);;KEFF Assembly (*.kfa);;KEFF Results (*.kfr)"));
+                                                      QStringLiteral("KEFF files and 3D geometry (*.kfs *.kfp *.kfa *.kfr *.step *.stp *.iges *.igs *.brep *.brp *.stl *.3mf *.obj *.gltf *.glb);;KEFF Simulation (*.kfs);;KEFF Part (*.kfp);;KEFF Assembly (*.kfa);;KEFF Results (*.kfr);;") + geometry_import::fileFilter());
     if (!path.isEmpty()) openPath(path);
 }
 
@@ -606,6 +607,8 @@ void MainWindow::openPath(const QString& path) {
             addDocument(new Document(defaultProject(dialog.mode(), dialog.title())));
         }
         if (!currentDoc()->importParts(path, &error)) QMessageBox::warning(this, QStringLiteral("Import"), error);
+    } else if (geometry_import::isSupported(path)) {
+        importGeometryFile(path);
     } else if (suffix == QLatin1String("kfr")) {
         loadResultsFile(path);
     } else {
@@ -848,10 +851,34 @@ void MainWindow::saveResults() {
 
 void MainWindow::importParts() {
     if (!currentDoc()) return;
-    const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("Import Part or Assembly"),
+    const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("Import Geometry, Part or Assembly"),
                                                       QSettings().value(QStringLiteral("paths/last")).toString(),
-                                                      QStringLiteral("KEFF parts and assemblies (*.kfp *.kfa)"));
+                                                      QStringLiteral("All importable files (*.step *.stp *.iges *.igs *.brep *.brp *.stl *.3mf *.obj *.gltf *.glb *.kfp *.kfa);;KEFF parts and assemblies (*.kfp *.kfa);;") + geometry_import::fileFilter());
     if (!path.isEmpty()) openPath(path);
+}
+
+void MainWindow::importGeometryFile(const QString& path) {
+    geometry_import::Options options;
+    if (!askImportOptions(this, path, &options)) return;
+    if (!currentDoc()) {
+        NewProjectDialog dialog(this);
+        if (dialog.exec() != QDialog::Accepted) return;
+        addDocument(new Document(defaultProject(dialog.mode(), dialog.title())));
+    }
+    Document* doc = currentDoc();
+    QStringList warnings;
+    QString error;
+    QGuiApplication::setOverrideCursor(Qt::WaitCursor);
+    const bool ok = doc->importGeometry(path, options, &warnings, &error);
+    QGuiApplication::restoreOverrideCursor();
+    if (!ok) {
+        QMessageBox::warning(this, QStringLiteral("Import"), error);
+        return;
+    }
+    if (auto* tab = qobject_cast<DocumentTab*>(tabs_->currentWidget())) tab->viewport()->fitSelection();
+    const int count = static_cast<int>(doc->selection().size());
+    setStatus(QStringLiteral("Imported %1 bodies from %2. Assign a material to each.").arg(count).arg(QFileInfo(path).fileName()), 8000);
+    if (!warnings.isEmpty()) QMessageBox::information(this, QStringLiteral("Import"), warnings.join(QStringLiteral("\n\n")));
 }
 
 void MainWindow::showContextMenu(const QPoint& pos) {

@@ -230,7 +230,6 @@ int main(int argc, char** argv) {
     wait(200);
     check(!cutaway->outlinesVisible(), "switching the toggle off hides the outlines in the 3D view");
 
-
     {
         Project q = makeProject();
         q.settings.particlesPerBatch = 3000;

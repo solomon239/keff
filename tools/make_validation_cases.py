@@ -10,15 +10,12 @@ OPENMC = os.environ.get("OPENMC_EXE", "/tmp/openmc/build/bin/openmc")
 BUILD = os.environ.get("BUILD_DIR", os.path.join(HERE, "..", "build"))
 DATA = os.environ.get("KEFF_P5_DATA", "/tmp/nd/verification/h5_files")
 
-
 def mat(nuclides, sab=()):
     return {"nuclides": list(nuclides), "sab": list(sab)}
-
 
 def scaled(parts, total):
     s = sum(v for _, v in parts)
     return [(n, v * total / s) for n, v in parts]
-
 
 VOID = mat([("H1", 1e-12)])
 WATER = mat([("H1", 0.0668), ("O16", 0.0334)], [("H1", "c_H_in_H2O")])
@@ -31,30 +28,23 @@ UZRH = mat([("U235", 0.0008), ("U238", 0.0030), ("H1", 0.0568)] + scaled(ZR_ABUN
 UCH2 = mat([("U235", 0.0003), ("H1", 0.0796), ("C12", 0.0398)], [("H1", "c_H_in_CH2")])
 URAN4 = mat([("U235", 0.00190), ("U238", 0.04500)])
 
-
 def sphere(name, material, r, center=(0, 0, 0)):
     return {"shape": "sphere", "name": name, "material": material, "r": r, "center": list(center)}
-
 
 def shell(name, material, r_in, r_out):
     return {"shape": "shell", "name": name, "material": material, "r_in": r_in, "r_out": r_out, "center": [0, 0, 0]}
 
-
 def cuboid(name, material, size, center):
     return {"shape": "cuboid", "name": name, "material": material, "size": list(size), "center": list(center)}
-
 
 def cylinder(name, material, r, h, center):
     return {"shape": "cylinder", "name": name, "material": material, "r": r, "h": h, "center": list(center)}
 
-
 def tally(name, score, particles=("Neutron",), groups=1, mt=18, dose="ISO"):
     return {"name": name, "score": score, "particles": list(particles), "groups": groups, "mt": mt, "dose": dose}
 
-
 def source(energy, particle="Neutron", position=(0, 0, 0), strength=1.0):
     return {"energy": energy, "particle": particle, "position": list(position), "strength": strength}
-
 
 def rods(material, n, pitch, r, h):
     out = []
@@ -64,7 +54,6 @@ def rods(material, n, pitch, r, h):
             y = (j - (n - 1) / 2) * pitch
             out.append(cylinder(f"Rod {i} {j}", material, r, h, (x, y, -h / 2)))
     return out
-
 
 def tally_set(extra=()):
     return [
@@ -76,7 +65,6 @@ def tally_set(extra=()):
         tally("heating", "heating"),
         tally("dose", "dose"),
     ] + list(extra)
-
 
 def cases():
     out = {}
@@ -122,7 +110,6 @@ def cases():
     eigen("water_reflected", "HEU sphere R=6.5 cm in water", [sphere("Fuel", HEU, 6.5)], background=WATER)
     return out
 
-
 def keff_material(m):
     if m is None:
         raise ValueError("no material")
@@ -131,12 +118,10 @@ def keff_material(m):
             "density": sum(v for _, v in m["nuclides"]), "density_unit": "atom/b-cm",
             "thermal": [{"nuclide": n, "table": t} for n, t in m["sab"]]}
 
-
 def keff_body(i, kind, primitive, params, position, material, name, children=()):
     return {"id": i, "kind": kind, "name": name, "auto_name": False, "visible": True, "primitive": primitive,
             "params": (list(params) + [0, 0, 0, 0])[:4], "position": list(position), "euler": [0, 0, 0], "mirror": [1, 1, 1],
             "pivot": [0, 0, 0], "material": material, "source": {"enabled": False}, "motions": [], "children": list(children)}
-
 
 def keff_project(case):
     bodies = []
@@ -173,11 +158,9 @@ def keff_project(case):
             "next_id": next_id, "settings": settings, "background": keff_material(case["background"]), "tallies": tallies,
             "bodies": bodies}
 
-
 def write(path, text):
     with open(path, "w") as f:
         f.write(text)
-
 
 def openmc_inputs(case, folder, keff, particle, particles, batches):
     materials = [case["background"]] + [b["material"] for b in case["bodies"]]
@@ -248,7 +231,6 @@ def openmc_inputs(case, folder, keff, particle, particles, batches):
     xml.append("</settings>")
     write(os.path.join(folder, "settings.xml"), "\n".join(xml))
 
-
 def dose_filters(particle, geometry):
     import numpy as np
     column = ["AP", "PA", "LLAT", "RLAT", "ROT", "ISO"].index(geometry)
@@ -265,7 +247,6 @@ def dose_filters(particle, geometry):
         rows.append([float(v) for v in parts[:7]])
     data = np.array(rows)
     return data[:, 0] * 1e6, data[:, column + 1]
-
 
 def tally_xml(case, folder, keff, particle, interpolation):
     lo, hi = keff["mesh_lo"], keff["mesh_hi"]
@@ -312,7 +293,6 @@ def tally_xml(case, folder, keff, particle, interpolation):
     write(os.path.join(folder, "tallies.xml"), "\n".join(['<?xml version="1.0"?>', "<tallies>", mesh] + filters + tallies + ["</tallies>"]))
     return layout
 
-
 def read_statepoint(path, layout, case):
     import h5py
     out = {"tallies": {}}
@@ -338,7 +318,6 @@ def read_statepoint(path, layout, case):
             out["k"] = [float(sp["k_combined"][0]), float(sp["k_combined"][1])]
     return out
 
-
 def run_keff(case, folder, scale):
     path = os.path.join(folder, "case.kfs")
     scaled_case = dict(case, particles=max(100, int(case["particles"] * scale)))
@@ -347,7 +326,6 @@ def run_keff(case, folder, scale):
     if proc.returncode != 0:
         raise RuntimeError(proc.stdout + proc.stderr)
     return json.loads(proc.stdout.strip().splitlines()[-1])
-
 
 def run_openmc(case, folder, keff, scale, interpolation="log-log"):
     particles = max(100, int(case["particles"] * scale))
@@ -375,7 +353,6 @@ def run_openmc(case, folder, keff, scale, interpolation="log-log"):
         if "k" in res:
             merged["k"] = res["k"]
     return merged
-
 
 def rows_for(key, case, keff, reference):
     rows = []
@@ -406,7 +383,6 @@ def rows_for(key, case, keff, reference):
                     add(f"{t['name']} {particle} (OpenMC linear-linear)", values[0], reference["tallies"][name + "#linlin"][0])
     return rows
 
-
 def export_reference(folder, name, case, reference, particles_scale):
     os.makedirs(folder, exist_ok=True)
     runs = case["runs"]
@@ -429,7 +405,6 @@ def export_reference(folder, name, case, reference, particles_scale):
                 entry["tallies"][key] = reference["tallies"][key]
     store["cases"][name] = entry
     write(path, json.dumps(store, indent=1))
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -465,7 +440,6 @@ def main():
         for r in rows:
             print(f"{r['quantity']:48s} KEFF {r['keff'][0]:.6g} +- {r['keff'][1]:.2g}  OpenMC {r['openmc'][0]:.6g} +- {r['openmc'][1]:.2g}  {r['percent']:+.3f}%  {r['sigma']:+.2f} sigma")
         sys.stdout.flush()
-
 
 if __name__ == "__main__":
     main()

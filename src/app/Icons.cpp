@@ -326,6 +326,16 @@ QPixmap shapeRender(PrimitiveKind kind, int size) {
         polygon(p, pts);
     };
     switch (kind) {
+    case PrimitiveKind::Mesh:
+        face({{32, 7}, {53, 19}, {32, 30}}, top);
+        face({{32, 7}, {11, 19}, {32, 30}}, top);
+        face({{11, 19}, {32, 30}, {18, 48}}, left);
+        face({{11, 19}, {11, 44}, {18, 48}}, left);
+        face({{32, 30}, {18, 48}, {46, 48}}, left);
+        face({{32, 30}, {53, 19}, {46, 48}}, right);
+        face({{53, 19}, {53, 44}, {46, 48}}, right);
+        face({{18, 48}, {32, 57}, {46, 48}}, right);
+        break;
     case PrimitiveKind::Cuboid:
         face({{32, 8}, {54, 20}, {32, 32}, {10, 20}}, top);
         face({{10, 20}, {32, 32}, {32, 58}, {10, 46}}, left);

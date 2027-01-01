@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "geometry/Primitives.h"
+#include "geometry/TriMesh.h"
 #include "model/AdvancedTransport.h"
 #include "model/Material.h"
 #include "model/Units.h"
@@ -89,6 +90,7 @@ struct Body {
     bool visible = true;
     PrimitiveKind primitive = PrimitiveKind::Cuboid;
     ParamArray params{};
+    std::shared_ptr<const SolidAsset> geometry;
     Transform transform;
     Vec3 pivot;
     Material material;
@@ -155,11 +157,11 @@ struct Project {
     void renumber(Body& body);
     void reassignIds(Body& body);
 
-    QJsonObject toJson() const;
+    QJsonObject toJson(bool embedGeometry = true) const;
     static Project fromJson(const QJsonObject& object);
 };
 
-QJsonObject bodyToJson(const Body& body);
+QJsonObject bodyToJson(const Body& body, bool embedGeometry = true);
 Body bodyFromJson(const QJsonObject& object);
 
 }

@@ -10,7 +10,6 @@ OPENMC = os.environ.get("OPENMC_EXE", "/tmp/openmc/build/bin/openmc")
 KEFF_CASE = os.environ.get("KEFF_PHOTON_CASE", os.path.join(os.path.dirname(__file__), "..", "build", "photon_case"))
 DATA = os.environ.get("KEFF_TEST_DATA", "/tmp/nd/v71/h5_files")
 
-
 def openmc_inputs(workdir, nuclides, density, half, energy, particles, batches, treatment):
     edges = [1000.0, 0.1 * energy, 0.5 * energy, 0.9 * energy, 1.0001 * energy]
     mat = "".join(f'    <nuclide name="{n}" ao="{a}"/>\n' for n, a in nuclides)
@@ -44,7 +43,6 @@ def openmc_inputs(workdir, nuclides, density, half, energy, particles, batches, 
         )
     open(os.path.join(workdir, "tallies.xml"), "w").write(f'<?xml version="1.0"?>\n<tallies>\n{tallies}</tallies>\n')
 
-
 def run_openmc(nuclides, density, half, energy, particles, batches, treatment):
     with tempfile.TemporaryDirectory() as workdir:
         openmc_inputs(workdir, nuclides, density, half, energy, particles, batches, treatment)
@@ -71,7 +69,6 @@ def run_openmc(nuclides, density, half, energy, particles, batches, treatment):
                 result[f"group{g}"] = (m, math.sqrt(max(r[1] / n - m * m, 0.0) / (n - 1)))
             return result
 
-
 def run_keff(composition, density, half, energy, particles, runs, treatment):
     out = subprocess.run([KEFF_CASE, DATA, composition, str(density), str(half), str(energy), str(particles), str(runs), treatment], capture_output=True, text=True)
     if out.returncode != 0:
@@ -82,7 +79,6 @@ def run_keff(composition, density, half, energy, particles, runs, treatment):
         name, mean, err = line.split()
         result[name] = (float(mean), float(err))
     return result
-
 
 def compare(label, nuclides, density, half, energy, treatment="led", omc_particles=50000, omc_batches=20, keff_particles=100000, keff_runs=8):
     composition = ",".join(f"{n}:{a}" for n, a in nuclides)
@@ -99,7 +95,6 @@ def compare(label, nuclides, density, half, energy, treatment="led", omc_particl
         worst = max(worst, abs(z))
         print(f"  {key:10s} {a:14.6g} +- {ea:8.2g} {b:14.6g} +- {eb:8.2g} {z:11.2f}")
     return worst
-
 
 def main():
     cases = [
@@ -118,6 +113,5 @@ def main():
             continue
         worst = max(worst, compare(*case))
     print(f"\nlargest deviation: {worst:.2f} sigma")
-
 
 main()

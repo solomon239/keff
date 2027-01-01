@@ -14,7 +14,7 @@ KEFF locates a library in the following order:
 
 1. the folder stored under **Tools > Settings**;
 2. the environment variable `OPENMC_CROSS_SECTIONS`;
-3. the `data` folder inside the installation folder.
+3. the `data` folder inside the installation folder (on macOS, `KEFF.app/Contents/Resources/data`).
 
 Either the folder or the `cross_sections.xml` file may be named. The list of nuclides, the thermal scattering tables (for example `c_H_in_H2O`) and the expansion of natural elements into isotopes are derived from the index.
 

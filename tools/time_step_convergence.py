@@ -6,14 +6,12 @@ import sys
 CASE = os.environ.get("KEFF_MOTION_CASE", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build", "motion_case"))
 DATA = os.environ.get("KEFF_TEST_DATA", "/tmp/nd/v71/h5_files")
 
-
 def run(steps, particles, batches, inactive, start, delta, t_end):
     out = subprocess.run([CASE, DATA, str(particles), str(batches), str(inactive), "7", str(steps), str(start), str(delta), str(t_end), "1"], capture_output=True, text=True)
     if out.returncode != 0:
         print(out.stdout, out.stderr)
         sys.exit(1)
     return [(float(p[2]), float(p[3]), float(p[4])) for p in (l.split() for l in out.stdout.splitlines()) if p[0] == "kstep"]
-
 
 def main():
     particles = int(sys.argv[1]) if len(sys.argv) > 1 else 5000
@@ -31,6 +29,5 @@ def main():
             d = mean - previous[0]
             print(f"          change from {previous[2]} steps: {d * 1e5:+.0f} pcm ({d / math.hypot(err, previous[1]):+.2f} sigma)")
         previous = (mean, err, steps)
-
 
 main()

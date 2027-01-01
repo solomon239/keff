@@ -12,7 +12,6 @@ SYMBOLS = "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe C
 QUANTILES = 16
 GAMMA_QUANTILES = 12
 
-
 def read_table(path):
     rows = []
     for line in Path(path).read_text().splitlines():
@@ -21,13 +20,11 @@ def read_table(path):
         rows.append([float(x) for x in line.split()])
     return rows
 
-
 def header_value(path, key):
     for line in Path(path).read_text().splitlines():
         if key in line:
             return float(line.split(":")[1])
     return None
-
 
 def quantiles(rows, column, count):
     e = [r[0] for r in rows]
@@ -49,7 +46,6 @@ def quantiles(rows, column, count):
         out.append(float("%.4g" % (e[j - 1] + f * (e[j] - e[j - 1]))))
     return out, total
 
-
 def run(talys, structure, work, projectile, symbol, mass, energies):
     work.mkdir(parents=True, exist_ok=True)
     (work / "energies.txt").write_text("\n".join("%.3f" % e for e in energies) + "\n")
@@ -57,7 +53,6 @@ def run(talys, structure, work, projectile, symbol, mass, energies):
     env = dict(os.environ, TALYS_DIR=structure)
     with open(work / "input") as fin, open(work / "output", "w") as fout:
         subprocess.run([talys], stdin=fin, stdout=fout, stderr=subprocess.STDOUT, cwd=work, env=env, check=True)
-
 
 def collect(work, energies):
     channels = []
@@ -98,7 +93,6 @@ def collect(work, energies):
         multiplicity.append(float("%.4g" % (gtotal / sigma)))
     return {"nonelastic": [float("%.5g" % ne.get(round(e, 3), 0.0)) for e in energies], "channels": channels, "gamma": gamma, "gm": multiplicity}
 
-
 def main(talys_dir, out_dir, only):
     talys = str(Path(talys_dir) / "bin" / "talys")
     structure = str(talys_dir)
@@ -131,6 +125,5 @@ def main(talys_dir, out_dir, only):
                 result["targets"]["%s%d" % (symbol, mass)] = entry
                 print(name, symbol, mass, flush=True)
         json.dump(result, open(Path(out_dir) / ("reactions_%s.json" % name), "w"), separators=(",", ":"))
-
 
 main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)

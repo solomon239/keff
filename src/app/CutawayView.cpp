@@ -539,7 +539,6 @@ void CutawayView::drawOutlines(QPainter& p) {
     if (cutAxis_ >= 0) drawSet(outlineSection_, QPen(QColor(255, 255, 255, 235), 1.6));
 }
 
-
 void CutawayView::mouseMoveEvent(QMouseEvent* e) {
     const QPoint d = e->pos() - lastMouse_;
     lastMouse_ = e->pos();

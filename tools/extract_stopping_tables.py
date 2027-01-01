@@ -3,10 +3,8 @@ import re
 import sys
 from pathlib import Path
 
-
 def numbers(text):
     return [float(x) for x in re.findall(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?(?=f?\b|f?[,}\s])", text.replace("f,", ",").replace("f}", "}"))]
-
 
 def array_after(text, pattern):
     m = re.search(pattern, text)
@@ -14,13 +12,11 @@ def array_after(text, pattern):
     end = text.index("}", start)
     return numbers(text[start + 1:end])
 
-
 def named_arrays(text):
     out = {}
     for m in re.finditer(r"static const G4(?:float|double)\s+(\w+)\[(\d+)\]\s*=\s*\{(.*?)\};", text, re.S):
         out[m.group(1)] = numbers(m.group(3))
     return out
-
 
 def extract_ion(path, hdr, n_energy, names):
     text = Path(path).read_text()
@@ -36,7 +32,6 @@ def extract_ion(path, hdr, n_energy, names):
         assert len(values) == n_energy, (path, j, len(values))
         mats[names[j]] = values
     return t0[:n_energy], mats
-
 
 def main(g4, out):
     g4 = Path(g4)
@@ -62,6 +57,5 @@ def main(g4, out):
     assert len(vf) == 92
     json.dump({"source": "Geant4 G4IonisParamElm Fermi velocities (atomic units), index Z-1", "fermi_velocity": vf}, open(Path(out) / "ion_parameters.json", "w"), separators=(",", ":"))
     print(len(p), len(a), len(e), t_p[0], t_p[-1], t_a[-1], t_e[-1])
-
 
 main(sys.argv[1], sys.argv[2])

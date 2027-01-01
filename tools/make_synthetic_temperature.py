@@ -9,7 +9,6 @@ import numpy as np
 KB = 8.617333262e-5
 GL_X, GL_W = np.polynomial.legendre.leggauss(6)
 
-
 def broaden(energy, values, a, e_min, e_cut):
     n = len(energy)
     s_nodes = np.sqrt(energy)
@@ -47,7 +46,6 @@ def broaden(energy, values, a, e_min, e_cut):
         out[:, i] = (sig.reshape(values.shape[0], -1) * wt[None, :]).sum(axis=1) * sqa / (np.sqrt(np.pi) * u * u)
     return out
 
-
 def process(src, dst, name, temperatures, e_cut, e_min):
     shutil.copyfile(src, dst)
     with h5py.File(dst, "r+") as f:
@@ -83,7 +81,6 @@ def process(src, dst, name, temperatures, e_cut, e_min):
                 g["urr"].copy(base_key, key)
             print(name, key, flush=True)
 
-
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("source_dir")
@@ -97,7 +94,6 @@ def main():
     os.makedirs(neutron, exist_ok=True)
     for n in args.nuclides:
         process(os.path.join(args.source_dir, "neutron", n + ".h5"), os.path.join(neutron, n + ".h5"), n, args.temperatures, args.cut, args.emin)
-
 
 if __name__ == "__main__":
     sys.exit(main())

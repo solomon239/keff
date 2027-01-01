@@ -32,8 +32,8 @@ if (-not (Test-Path (Join-Path $vcpkgRoot "vcpkg.exe"))) {
     & (Join-Path $vcpkgRoot "bootstrap-vcpkg.bat") -disableMetrics
     if ($LASTEXITCODE -ne 0) { throw "Could not set up vcpkg." }
 }
-& (Join-Path $vcpkgRoot "vcpkg.exe") install hdf5:x64-windows
-if ($LASTEXITCODE -ne 0) { throw "Could not install the HDF5 library." }
+& (Join-Path $vcpkgRoot "vcpkg.exe") install hdf5:x64-windows zlib:x64-windows opencascade:x64-windows
+if ($LASTEXITCODE -ne 0) { throw "Could not install the HDF5, zlib and OpenCASCADE libraries." }
 $toolchain = Join-Path $vcpkgRoot "scripts\buildsystems\vcpkg.cmake"
 $cmd = "`"$vcvars`" && cmake -S `"$root`" -B `"$build`" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=`"$QtDir`" -DCMAKE_TOOLCHAIN_FILE=`"$toolchain`" -DVCPKG_TARGET_TRIPLET=x64-windows && cmake --build `"$build`" --target keff"
 cmd /c $cmd
@@ -53,7 +53,17 @@ foreach ($folder in @("x64\Microsoft.VC143.CRT", "x64\Microsoft.VC143.OpenMP", "
     if (Test-Path $path) { Copy-Item (Join-Path $path "*.dll") $deploy -Force }
 }
 
+$licenses = Join-Path $deploy "licenses"
+New-Item -ItemType Directory -Force -Path $licenses | Out-Null
+Get-ChildItem (Join-Path $vcpkgRoot "installed\x64-windows\share\*\copyright") -ErrorAction SilentlyContinue |
+    ForEach-Object { Copy-Item $_.FullName (Join-Path $licenses "$($_.Directory.Name).txt") -Force }
+
 $dataTarget = Join-Path $root "installer\data"
+$edition = if ($NuclearData) { "Alpha" } else { "Gamma" }
+if (-not $NuclearData -and (Test-Path $dataTarget)) {
+    Write-Host "Removing nuclear data retained from a preceding Alpha build: $dataTarget"
+    Remove-Item $dataTarget -Recurse -Force
+}
 if ($NuclearData) {
     if (Test-Path $dataTarget) { Remove-Item $dataTarget -Recurse -Force }
     $index = Get-ChildItem -Path $NuclearData -Filter cross_sections.xml -Recurse -Depth 1 | Select-Object -First 1
@@ -71,4 +81,8 @@ if ($NuclearData) {
 
 & $InnoSetup (Join-Path $root "installer\keff.iss")
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed." }
-Write-Host "Installer: $(Join-Path $root 'installer\Output')"
+$output = Join-Path $root "installer\Output"
+$version = [regex]::Match((Get-Content (Join-Path $root "CMakeLists.txt") -Raw), 'project\(KEFF VERSION ([0-9.]+)').Groups[1].Value
+$named = Join-Path $output "KEFF-$edition-Windows-Setup.exe"
+Move-Item (Join-Path $output "KEFF-Setup-$version.exe") $named -Force
+Write-Host "Installer: $named"

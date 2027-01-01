@@ -7,6 +7,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QMimeData>
+#include <QSet>
 #include <QUndoCommand>
 
 namespace keff {
@@ -15,7 +16,7 @@ namespace {
 
 const char* kClipboardMime = "application/x-keff-bodies";
 
-QByteArray serializeProject(const Project& p) { return QJsonDocument(p.toJson()).toJson(QJsonDocument::Compact); }
+QByteArray serializeProject(const Project& p) { return QJsonDocument(p.toJson(false)).toJson(QJsonDocument::Compact); }
 
 bool writeFile(const QString& path, const QJsonObject& object, QString* error) {
     QFile file(path);
@@ -86,7 +87,7 @@ private:
 
 Document::Document(Project project, QObject* parent) : QObject(parent), project_(std::move(project)) {
     lastState_ = serializeProject(project_);
-    lastBodies_ = project_.toJson().value(QStringLiteral("bodies"));
+    lastBodies_ = project_.toJson(false).value(QStringLiteral("bodies"));
     undo_.setUndoLimit(200);
     connect(&undo_, &QUndoStack::cleanChanged, this, &Document::modifiedChanged);
     connect(&undo_, &QUndoStack::indexChanged, this, &Document::modifiedChanged);
@@ -105,7 +106,7 @@ QString Document::displayName() const {
 QByteArray Document::snapshot() const { return serializeProject(project_); }
 
 QByteArray Document::snapshotTracked() {
-    const QJsonObject object = project_.toJson();
+    const QJsonObject object = project_.toJson(false);
     const QJsonValue bodies = object.value(QStringLiteral("bodies"));
     if (bodies != lastBodies_) {
         lastBodies_ = bodies;
@@ -118,7 +119,7 @@ void Document::restore(const QByteArray& state, const std::set<int>& selection) 
     const SimMode before = project_.mode;
     project_ = Project::fromJson(QJsonDocument::fromJson(state).object());
     lastState_ = state;
-    lastBodies_ = project_.toJson().value(QStringLiteral("bodies"));
+    lastBodies_ = project_.toJson(false).value(QStringLiteral("bodies"));
     ++bodiesRevision_;
     selection_.clear();
     for (int id : selection)
@@ -509,6 +510,52 @@ bool Document::importParts(const QString& path, QString* error) {
         }
     });
     setSelection(created);
+    return true;
+}
+
+bool Document::importGeometry(const QString& path, const geometry_import::Options& options, QStringList* warnings, QString* error) {
+    geometry_import::Result result;
+    if (!geometry_import::read(path, options, &result, error)) return false;
+    std::vector<Body> bodies;
+    for (geometry_import::Solid& solid : result.solids) {
+        const Aabb box = solid.mesh.bounds();
+        const Vec3 base = scene::basePosition(box);
+        for (Vec3& v : solid.mesh.vertices) v -= base;
+        Body b;
+        b.kind = BodyKind::Primitive;
+        b.primitive = PrimitiveKind::Mesh;
+        b.params = {1.0, 0.0, 0.0, 0.0};
+        b.geometry = SolidAsset::create(std::move(solid.mesh));
+        if (!b.geometry) continue;
+        b.transform.position = base;
+        b.name = solid.name.trimmed().left(120);
+        b.autoName = b.name.isEmpty();
+        bodies.push_back(std::move(b));
+    }
+    std::set<int> created;
+    edit(QStringLiteral("Import %1").arg(QFileInfo(path).fileName()), [&](Project& p) {
+        QSet<QString> used;
+        std::function<void(const Body&)> collect = [&](const Body& b) {
+            used.insert(b.name);
+            for (const Body& c : b.children) collect(c);
+        };
+        for (const Body& b : p.bodies) collect(b);
+        for (Body& b : bodies) {
+            p.reassignIds(b);
+            if (b.autoName) {
+                p.assignName(b);
+            } else if (used.contains(b.name)) {
+                int n = 2;
+                while (used.contains(QStringLiteral("%1(%2)").arg(b.name).arg(n))) ++n;
+                b.name = QStringLiteral("%1(%2)").arg(b.name).arg(n);
+            }
+            used.insert(b.name);
+            created.insert(b.id);
+            p.bodies.push_back(b);
+        }
+    });
+    setSelection(created);
+    if (warnings) *warnings = result.warnings;
     return true;
 }
 

@@ -2,11 +2,34 @@
 
 All notable changes to KEFF are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow `MAJOR.MINOR.PATCH`. The version is defined in `CMakeLists.txt`, `src/main.cpp` and `installer/keff.iss`.
 
-## Unreleased
+## 0.6.0 (2026-12-31)
+
+### Added
+- Geometry import from STEP, IGES, OpenCASCADE BREP, STL, 3MF, Wavefront OBJ and glTF/GLB files, through File > Import Geometry, Part or Assembly, by drag and drop, or by opening a file with KEFF. Each solid is represented as a body to which a material is assigned, is used directly by particle tracking and is stored in the project file. Part names are preserved where the format provides them. Length unit, up axis and tessellation quality are requested where the format requires them.
+- Run check diagnostics for imported bodies that are missing or not watertight.
+- Build dependencies on OpenCASCADE and zlib.
+- Linux packaging scripts (`build_linux.sh`, `build_linux_wsl.ps1`, `packaging/linux/`) producing AppImage, `.deb` and `.rpm` packages.
+
+### Changed
+- Small overlaps involving tessellated bodies are reported as warnings instead of errors.
+- `build_windows.ps1` names installers by edition (`KEFF-Alpha-Windows-Setup.exe`, `KEFF-Gamma-Windows-Setup.exe`).
+
+### Fixed
+- Linux packaging: an Alpha-only build compiles the program before packaging it; `setup_ubuntu_2204.sh` installs the Qt runtime libraries absent from minimal Ubuntu and WSL installations; the RPM package does not require libraries that it contains.
+- Windows packaging: a Gamma build removes nuclear data retained from a preceding Alpha build.
+
+### Limitations
+- Export to the imported formats is not provided.
+- Tracking in tessellated bodies is slower than in analytic bodies. Curved surfaces are approximated by triangles; at the Fine setting the volume of a sphere is reduced by approximately 0.1 %.
+- Simulation requires each body to be watertight. Self-intersecting surfaces are not detected.
+- Holes cut into an imported body are applied in the physics calculation but are not rendered as cuts in the three-dimensional view.
+
+## Changes preceding 0.6.0, first released in 0.6.0
 
 ### Added
 - Public source release under the MIT Licence.
 - Linux build and continuous integration; test programs are registered with CTest and tests that require a nuclear data library are disabled when none is configured.
+- macOS: `KEFF.app` bundle, `build_macos.sh` (Apple Silicon and Intel `.dmg` images, Alpha and Gamma editions), workflow `macos.yml`, data lookup in `Contents/Resources/data`, and opening of `.kfs`, `.kfp`, `.kfa` and `.kfr` files from Finder. See `docs/MACOS_BUILD.md`.
 - Documentation in `docs/`, example projects in `examples/`, citation metadata and contribution guidelines.
 
 ### Changed

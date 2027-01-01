@@ -1,0 +1,60 @@
+%global debug_package %{nil}
+%global __os_install_post %{nil}
+%global _build_id_links none
+%global _binary_payload w6T0.xzdio
+%global _binary_filedigest_algorithm 8
+%define _rpmfilename %%{NAME}-%%{VERSION}-%%{RELEASE}.%%{ARCH}.rpm
+
+%global __provides_exclude_from ^/opt/keff/.*$
+%global __requires_exclude ^(@BUNDLED_REGEX@)
+
+Name:           keff
+Version:        @VERSION@
+Release:        1
+Summary:        Nuclear Monte Carlo transport code with a graphical model interface
+License:        MIT
+URL:            https://keff-official.web.app
+Packager:       @PACKAGER@
+ExclusiveArch:  x86_64
+AutoReqProv:    yes
+
+%description
+KEFF is a nuclear Monte Carlo transport code for neutrons, photons and charged
+particles. It combines a CAD-style geometry editor, a material editor, a
+continuous-energy transport engine, a results viewer, guided tutorials and an
+interactive cutaway model of an integral pressurized water reactor.
+
+The program reads nuclear cross-section libraries in the OpenMC HDF5 format,
+which are obtained separately. Qt and HDF5 are included in the package, in
+/opt/keff.
+
+%prep
+%build
+
+%install
+mkdir -p %{buildroot}
+cp -al %{keff_stage}/. %{buildroot}/ 2>/dev/null || cp -a %{keff_stage}/. %{buildroot}/
+
+%post
+/usr/bin/update-desktop-database -q /usr/share/applications >/dev/null 2>&1 || :
+/usr/bin/update-mime-database /usr/share/mime >/dev/null 2>&1 || :
+/usr/bin/gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || :
+
+%postun
+/usr/bin/update-desktop-database -q /usr/share/applications >/dev/null 2>&1 || :
+/usr/bin/update-mime-database /usr/share/mime >/dev/null 2>&1 || :
+/usr/bin/gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || :
+
+%files
+%defattr(-,root,root,-)
+/opt/keff
+/usr/bin/keff
+/usr/share/applications/keff.desktop
+/usr/share/icons/hicolor/*/apps/keff.png
+/usr/share/mime/packages/keff.xml
+/usr/share/metainfo/app.web.keff_official.KEFF.metainfo.xml
+/usr/share/doc/keff
+
+%changelog
+* @CHANGELOG_DATE@ @PACKAGER@ - @VERSION@-1
+- Package built from the KEFF @VERSION@ Linux build.

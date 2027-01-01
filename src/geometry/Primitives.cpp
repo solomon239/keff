@@ -56,6 +56,7 @@ const std::vector<KindInfo>& table() {
         {PrimitiveKind::Pyramid, "pyramid", "Pyramid", {{"Base width (X)", 10, 1e-5}, {"Base depth (Y)", 10, 1e-5}, {"Height (Z)", 10, 1e-5}}},
         {PrimitiveKind::HexagonalPrism, "hexagonal_prism", "Hexagonal prism", {{"Corner radius", 5, 1e-5}, {"Height", 10, 1e-5}}},
         {PrimitiveKind::Tube, "tube", "Tube", {{"Outer radius", 5, 2e-5}, {"Inner radius", 3, 1e-5}, {"Height", 10, 1e-5}}},
+        {PrimitiveKind::Mesh, "mesh", "Imported solid", {{"Scale factor", 1, 1e-9}}},
     };
     return info;
 }

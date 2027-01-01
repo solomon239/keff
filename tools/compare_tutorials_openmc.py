@@ -13,7 +13,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RUNNER = os.environ.get("KEFF_P6_RUN", os.path.join(HERE, "..", "build", "tutorial_run"))
 MARGIN = 50.0
 
-
 class Builder:
     def __init__(self):
         self.surfaces = []
@@ -26,7 +25,6 @@ class Builder:
             self.surfaces.append((len(self.surfaces) + 1, kind, coeffs, boundary))
             self.cache[key] = len(self.surfaces)
         return self.cache[key]
-
 
 def solids(body, offset):
     out = []
@@ -41,7 +39,6 @@ def solids(body, offset):
     else:
         out.append(body)
     return out, holes
-
 
 def region_of(b, solid, offset):
     x, y, z = solid["position"]
@@ -65,7 +62,6 @@ def region_of(b, solid, offset):
         hi = b.surface("z-plane", (z + p[2],))
         return "-%d +%d +%d -%d" % (co, ci, lo, hi), (x - p[0], y - p[0], z, x + p[0], y + p[0], z + p[2])
     raise SystemExit("unsupported primitive " + prim)
-
 
 def build(project, mats, fraction, directory, particles, batches, inactive):
     b = Builder()
@@ -187,7 +183,6 @@ def build(project, mats, fraction, directory, particles, batches, inactive):
         with open(os.path.join(directory, fname), "w") as handle:
             handle.write(text)
 
-
 def run_openmc(project, mats, fraction, particles, batches, inactive):
     with tempfile.TemporaryDirectory() as d:
         build(project, mats, fraction, d, particles, batches, inactive)
@@ -200,7 +195,6 @@ def run_openmc(project, mats, fraction, particles, batches, inactive):
         with h5py.File(os.path.join(d, "statepoint.%d.h5" % batches)) as sp:
             k = sp["k_combined"][:]
             return float(k[0]), float(k[1])
-
 
 def main():
     kfs, summary, particles, batches, inactive = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5])
@@ -224,7 +218,6 @@ def main():
         sigma = (kk - ko) / math.hypot(so, sk)
         result.append({"openmc": [ko, so], "keff": [kk, sk], "difference_pcm": (kk - ko) * 1e5, "sigma": sigma})
     print(json.dumps(result, indent=1))
-
 
 if __name__ == "__main__":
     main()

@@ -369,12 +369,13 @@ void Viewport3D::gather(const Body& body, const Affine& parent, const std::vecto
                 item.topId = topId;
                 item.kind = leaf.body->primitive;
                 item.params = leaf.body->params;
-                item.mesh = scene::meshFor(item.kind, item.params);
+                item.mesh = scene::meshFor(*leaf.body);
                 item.world = leaf.world;
                 item.hole = true;
                 item.groupedHole = true;
-                item.bounds = transformedBox(primitives::localBounds(item.kind, item.params), item.world);
-                nextCutters.push_back(int(items_.size()));
+                item.bounds = transformedBox(scene::localBoundsOf(*leaf.body), item.world);
+                if (item.kind == PrimitiveKind::Mesh) item.groupedHole = false;
+                else nextCutters.push_back(int(items_.size()));
                 items_.push_back(std::move(item));
             }
         }
@@ -391,13 +392,13 @@ void Viewport3D::gather(const Body& body, const Affine& parent, const std::vecto
     if (body.kind == BodyKind::Primitive) {
         item.kind = body.primitive;
         item.params = body.params;
-        item.mesh = scene::meshFor(item.kind, item.params);
+        item.mesh = scene::meshFor(body);
         item.hole = body.isHoleLike();
         item.cutters = cutters;
         const Body& materialOwner = owner ? *owner : body;
         item.color = colorFor(materialOwner);
         item.source = materialOwner.source.enabled || body.source.enabled;
-        item.bounds = transformedBox(primitives::localBounds(item.kind, item.params), world);
+        item.bounds = transformedBox(scene::localBoundsOf(body), world);
         items_.push_back(std::move(item));
         return;
     }
@@ -777,11 +778,18 @@ void Viewport3D::paintGL() {
     prog.setUniformValue("uUnlit", 0);
     for (const RenderItem& item : items_) {
         if (item.hole || item.marker) continue;
+        if (item.kind == PrimitiveKind::Mesh) {
+            RenderItem whole = item;
+            whole.cutters.clear();
+            setColor(tinted(item), 1.f);
+            drawItem(whole, false, -1, nullptr);
+            continue;
+        }
         setColor(tinted(item), 1.f);
         drawItem(item, false, -1, nullptr);
     }
     for (const RenderItem& solid : items_) {
-        if (solid.hole || solid.marker || solid.cutters.empty()) continue;
+        if (solid.hole || solid.marker || solid.cutters.empty() || solid.kind == PrimitiveKind::Mesh) continue;
         setColor(tinted(solid), 1.f);
         for (std::size_t j = 0; j < solid.cutters.size() && j < std::size_t(kMaxClip); ++j) {
             const RenderItem& hole = items_[std::size_t(solid.cutters[j])];

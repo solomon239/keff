@@ -86,7 +86,6 @@ TallyDef tally(const QString& name, const QString& score, const QStringList& par
     return t;
 }
 
-
 Body windowCut(Project& p, double reach, double zBase, double height, double ySign) {
     Material none;
     none.hole = true;

@@ -5,6 +5,7 @@
 #include <functional>
 #include <set>
 
+#include "import/GeometryImport.h"
 #include "model/Project.h"
 #include "model/Scene.h"
 #include "transport/Simulation.h"
@@ -64,6 +65,7 @@ public:
     bool save(const QString& path, QString* error);
     bool saveParts(const QString& path, const std::set<int>& ids, bool assembly, QString* error);
     bool importParts(const QString& path, QString* error);
+    bool importGeometry(const QString& path, const geometry_import::Options& options, QStringList* warnings, QString* error);
     static bool load(const QString& path, Document** out, QString* error);
 
     void markSaved(const QString& path);

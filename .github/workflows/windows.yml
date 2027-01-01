@@ -29,9 +29,9 @@ jobs:
         with:
           arch: x64
 
-      - name: Install HDF5
+      - name: Install HDF5, zlib and OpenCASCADE
         run: |
-          vcpkg install hdf5:x64-windows
+          vcpkg install hdf5:x64-windows zlib:x64-windows opencascade:x64-windows
           if ($LASTEXITCODE -ne 0) { throw "vcpkg install failed" }
 
       - name: Configure
@@ -44,7 +44,7 @@ jobs:
 
       - name: Build the application and the portable tests
         run: |
-          cmake --build build --target keff geometry_test model_test reactor_test
+          cmake --build build --target keff geometry_test model_test reactor_test import_test
           if ($LASTEXITCODE -ne 0) { throw "build failed" }
 
       - name: Run the portable tests
@@ -57,6 +57,8 @@ jobs:
           $env:QT_QPA_PLATFORM = "offscreen"
           ./build/reactor_test.exe
           if ($LASTEXITCODE -ne 0) { throw "reactor_test failed" }
+          ./build/import_test.exe
+          if ($LASTEXITCODE -ne 0) { throw "import_test failed" }
 
       - name: Collect the runnable folder
         run: |

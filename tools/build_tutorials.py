@@ -18,7 +18,6 @@ DOCS = os.path.join(REPO, "docs", "tutorials")
 ORDER = ["smr", "critical", "shield", "decay", "rutherford"]
 PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z0-9_.]+)\s*(?:\|\s*([^}]+?))?\s*\}\}")
 
-
 def lookup(values, path):
     cur = values
     for part in path.split("."):
@@ -27,7 +26,6 @@ def lookup(values, path):
         else:
             cur = cur[part]
     return cur
-
 
 def fill(text, values, where):
     def sub(match):
@@ -39,7 +37,6 @@ def fill(text, values, where):
         return format(value, spec) if spec else str(value)
 
     return PLACEHOLDER.sub(sub, text)
-
 
 def render_value(obj, values, where):
     if isinstance(obj, str):
@@ -58,18 +55,15 @@ def render_value(obj, values, where):
         return {k: render_value(v, values, where) for k, v in obj.items()}
     return obj
 
-
 def load_json(path):
     with open(path) as f:
         return json.load(f)
-
 
 def count_bodies(bodies, counter):
     for b in bodies:
         counter[b["name"]] = counter.get(b["name"], 0) + 1
         count_bodies(b.get("children", []), counter)
     return counter
-
 
 def derive_smr(summary_path, kfs_path, openmc_path):
     summary = load_json(summary_path)
@@ -115,10 +109,8 @@ def derive_smr(summary_path, kfs_path, openmc_path):
         out["openmc_max_sigma"] = float("nan")
     return out
 
-
 def optional(path):
     return load_json(path) if os.path.exists(path) else None
-
 
 def derive_critical(d):
     bare = load_json(os.path.join(d, "critical_bare_summary.json"))
@@ -170,7 +162,6 @@ def derive_critical(d):
     out["openmc_summary"] = "for the bare sphere KEFF minus OpenMC is %+.1f sigma (%+.0f pcm), for the beryllium-reflected sphere %+.2f sigma (%+.0f pcm)." % (bo[0]["sigma"], bo[0]["difference_pcm"], ro[0]["sigma"], ro[0]["difference_pcm"])
     return out
 
-
 def chain_nuclide(name):
     path = os.path.join(ROOT, "resources", "data", "p3", "decay_chain.xml")
     for node in ET.parse(path).getroot().iter("nuclide"):
@@ -178,7 +169,6 @@ def chain_nuclide(name):
             branches = {d.get("target"): float(d.get("branching_ratio")) for d in node.iter("decay")}
             return float(node.get("half_life")), branches
     raise SystemExit("%s is not in the chain file" % name)
-
 
 def layer_series(files, name):
     runs = []
@@ -193,7 +183,6 @@ def layer_series(files, name):
         var = sum((c - mean) ** 2 for c in column) / (n - 1) / n
         series.append((mean, var))
     return series
-
 
 def derive_decay(d):
     files = [os.path.join(d, "decay_seed%d.kfr" % i) for i in range(1, 6)]
@@ -285,7 +274,6 @@ def derive_decay(d):
         "seeds": len(files),
     }
 
-
 def rutherford_back_fraction(energy_mev, thickness_cm, density, z_target, a_target, m_alpha=4.001506179, z_alpha=2):
     e2 = 1.439964547
     mass_ratio = m_alpha / a_target
@@ -295,7 +283,6 @@ def rutherford_back_fraction(energy_mev, thickness_cm, density, z_target, a_targ
     sigma = 4.0 * math.pi * a * a * (1.0 / math.sin(theta0 / 2.0) ** 2 - 1.0)
     n = density * 6.02214076e23 / a_target
     return n * thickness_cm * sigma, sigma
-
 
 def shell_voxels(results):
     t = tutorial_results.tally(results, "Energy deposited")
@@ -314,7 +301,6 @@ def shell_voxels(results):
                     i = (ix * ny + iy) * nz + iz
                     voxels.append((math.degrees(math.atan2(math.hypot(x, y), z)), mean[i], sd[i], iy, z))
     return voxels, ny // 2
-
 
 def derive_rutherford(d):
     results = tutorial_results.load(os.path.join(d, "rutherford.kfr"))
@@ -392,7 +378,6 @@ def derive_rutherford(d):
         "particles_total_k": n_hist / 1000.0,
     }
 
-
 def photons_per_decay(name):
     path = os.path.join(ROOT, "resources", "data", "p3", "decay_chain.xml")
     for node in ET.parse(path).getroot().iter("nuclide"):
@@ -404,7 +389,6 @@ def photons_per_decay(name):
                     return rate * float(node.get("half_life")) / math.log(2.0)
     raise SystemExit("no photon source for %s" % name)
 
-
 def shield_point(path, point=(0.0, 0.0, 190.0)):
     results = tutorial_results.load(path)
     t = tutorial_results.tally(results, "Dose")
@@ -412,7 +396,6 @@ def shield_point(path, point=(0.0, 0.0, 190.0)):
     rel = sd / mean
     seconds = results["seconds"]
     return {"mean": mean, "rel": rel, "seconds": seconds, "fom": 1.0 / (rel * rel * seconds)}
-
 
 def shield_group(d, tag):
     runs = [shield_point(os.path.join(d, "shield_%s_s%d.kfr" % (tag, i))) for i in (1, 2, 3)]
@@ -427,7 +410,6 @@ def shield_group(d, tag):
         "mean": sum(r["mean"] for r in runs) / len(runs),
         "mean_sigma": math.sqrt(sum((r["mean"] - sum(q["mean"] for q in runs) / len(runs)) ** 2 for r in runs) / (len(runs) - 1) / len(runs)),
     }
-
 
 def derive_shield(d):
     a = shield_group(d, "analog")
@@ -465,7 +447,6 @@ def derive_shield(d):
         "photons_per_decay": photons_per_decay("Co60"),
     }
 
-
 def cmd_expected(args):
     kind, directory = args[0], args[1]
     if kind == "smr":
@@ -484,7 +465,6 @@ def cmd_expected(args):
     with open(os.path.join(EXPECTED, kind + ".json"), "w") as f:
         json.dump(values, f, indent=1)
         f.write("\n")
-
 
 def markdown(t, screenshots):
     titles = {"students": "Students", "public": "General audience", "researchers": "Researchers"}
@@ -517,7 +497,6 @@ def markdown(t, screenshots):
     if t.get("caveats"):
         md += ["## Caveats", "", t["caveats"], ""]
     return "\n".join(md)
-
 
 def cmd_render(args):
     os.makedirs(OUT, exist_ok=True)
@@ -554,7 +533,6 @@ def cmd_render(args):
         f.write("\n".join(lines))
     print("rendered", ", ".join(done))
 
-
 def main():
     cmd = sys.argv[1]
     if cmd == "expected":
@@ -563,7 +541,6 @@ def main():
         cmd_render(sys.argv[2:])
     else:
         raise SystemExit("usage: build_tutorials.py expected KIND DIR | render")
-
 
 if __name__ == "__main__":
     main()

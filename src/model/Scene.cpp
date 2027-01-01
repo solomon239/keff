@@ -26,10 +26,31 @@ std::shared_ptr<const Mesh> meshFor(PrimitiveKind kind, const ParamArray& params
     return mesh;
 }
 
+std::shared_ptr<const Mesh> meshFor(const Body& body) {
+    if (body.primitive != PrimitiveKind::Mesh) return meshFor(body.primitive, body.params);
+    static const std::shared_ptr<const Mesh> none = std::make_shared<const Mesh>();
+    return body.geometry ? body.geometry->renderMesh(body.params[0]) : none;
+}
+
+double heightOf(const Body& body) {
+    if (body.primitive != PrimitiveKind::Mesh) return primitives::localHeight(body.primitive, body.params);
+    return body.geometry ? body.geometry->bounds().hi.z * body.params[0] : 0.0;
+}
+
+Aabb localBoundsOf(const Body& body) {
+    if (body.primitive != PrimitiveKind::Mesh) return primitives::localBounds(body.primitive, body.params);
+    Aabb box;
+    if (body.geometry) {
+        box.expand(body.geometry->bounds().lo * body.params[0]);
+        box.expand(body.geometry->bounds().hi * body.params[0]);
+    }
+    return box;
+}
+
 Vec3 pivotOf(const Body& body) {
     switch (body.kind) {
     case BodyKind::Primitive:
-        return {0.0, 0.0, primitives::localHeight(body.primitive, body.params) / 2.0};
+        return {0.0, 0.0, heightOf(body) / 2.0};
     case BodyKind::Group:
         return body.pivot;
     default:
@@ -79,7 +100,7 @@ Aabb worldBounds(const Body& body, const Affine& parent) {
     collectLeaves(body, parent, leaves);
     for (const LeafInstance& leaf : leaves) {
         if (leaf.body->kind == BodyKind::Primitive) {
-            const auto mesh = meshFor(leaf.body->primitive, leaf.body->params);
+            const auto mesh = meshFor(*leaf.body);
             for (std::size_t i = 0; i < mesh->vertexCount(); ++i) box.expand(leaf.world.apply(mesh->position(i)));
         } else if (leaf.body->kind == BodyKind::BeamSource) {
             const Vec3 o = leaf.world.apply({});
@@ -96,6 +117,11 @@ Aabb worldBounds(const Body& body, const Affine& parent) {
 
 bool compileRegion(const Body& body, const Affine& parent, Region* out) {
     const Affine world = parent * localAffine(body);
+    if (body.kind == BodyKind::Primitive && body.primitive == PrimitiveKind::Mesh) {
+        if (!body.geometry || !body.geometry->closed()) return false;
+        *out = Region::meshSolid(MeshSurface::cached(body.geometry, body.params[0], world));
+        return true;
+    }
     if (body.kind == BodyKind::Primitive) {
         *out = primitives::localRegion(body.primitive, body.params).transformed(world);
         return true;

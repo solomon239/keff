@@ -45,15 +45,24 @@ The intended users are:
 
 Details of the methods are given in [docs/methods.md](docs/methods.md).
 
+## Geometry import
+
+KEFF imports STEP (`.step`, `.stp`), IGES (`.iges`, `.igs`), OpenCASCADE BREP (`.brep`, `.brp`), STL, 3MF, Wavefront OBJ and glTF/GLB files through File > Import Geometry, Part or Assembly, by drag and drop, or by opening a file with KEFF. Each solid is represented as a body to which a material is assigned.
+
+- STL, OBJ and BREP files do not specify a length unit, and KEFF requests one. For STL and OBJ files the orientation of the up axis is also requested.
+- STEP, IGES and BREP surfaces are tessellated. The surface detail setting determines the balance between volume accuracy and computation time.
+- Simulation requires each body to be watertight. The run check verifies this condition.
+- The listed formats are supported for import only.
+
 ## Installation
 
-### Pre-built installer (Windows 10 and 11, 64-bit)
+### Pre-built installer (Windows 10 and 11, 64-bit; macOS 12 or later; 64-bit x86 Linux)
 
-Installers for the two editions are published on the [KEFF website](https://keff-official.web.app). KEFF Alpha includes a nuclear data library; KEFF Gamma uses a library selected by the user. Instructions, including verification of the published SHA-256 checksum, are given in [docs/installation.md](docs/installation.md).
+Installers are published on the [KEFF website](https://keff-official.web.app). On Linux, KEFF Gamma is an AppImage, `.deb` or `.rpm` package. On macOS they are disk images (`.dmg`) for Apple Silicon (arm64) and Intel (x86_64); they are built by `build_macos.sh`, normally through the workflow `.github/workflows/macos.yml` (see [docs/MACOS_BUILD.md](docs/MACOS_BUILD.md)). KEFF Alpha includes a nuclear data library; KEFF Gamma uses a library selected by the user. Instructions, including verification of the published SHA-256 checksum, are given in [docs/installation.md](docs/installation.md).
 
-### Building from source (Windows and Linux)
+### Building from source (Windows, Linux and macOS)
 
-Requirements: a C++20 compiler, CMake 3.21 or later, Qt 6.4 or later (Core, Gui, Widgets, OpenGLWidgets, Concurrent), the HDF5 C library and, optionally, OpenMP.
+Requirements: a C++20 compiler, CMake 3.21 or later, Qt 6.4 or later (Core, Gui, Widgets, OpenGLWidgets, Concurrent), the HDF5 C library, zlib, OpenCASCADE 7.5 or later and, optionally, OpenMP.
 
 ```bash
 git clone https://github.com/solomon239/keff.git keff

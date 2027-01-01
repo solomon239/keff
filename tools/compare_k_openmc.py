@@ -12,7 +12,6 @@ DATA = os.environ.get("KEFF_TEST_DATA", "/tmp/nd/v71/h5_files")
 
 WATER = [("H1", 0.0668), ("O16", 0.0334)]
 
-
 def openmc_run(components, radius, table, particles, batches, inactive, shape="sphere"):
     total = sum(v for _, v in components)
     with tempfile.TemporaryDirectory() as d:
@@ -42,7 +41,6 @@ def openmc_run(components, radius, table, particles, batches, inactive, shape="s
             k = sp["k_combined"][:]
             return float(k[0]), float(k[1])
 
-
 def keff_run(components, radius, table, particles, batches, inactive, shape="sphere"):
     total = sum(v for _, v in components)
     composition = ",".join(f"{n}:{v}" for n, v in components)
@@ -56,14 +54,12 @@ def keff_run(components, radius, table, particles, batches, inactive, shape="sph
             return float(parts[1]), float(parts[2])
     sys.exit(1)
 
-
 def compare(label, components, radius, table, particles=20000, batches=100, inactive=30, shape="sphere"):
     a, ea = openmc_run(components, radius, table, particles, batches, inactive, shape)
     b, eb = keff_run(components, radius, table, particles, batches, inactive, shape)
     sigma = math.hypot(ea, eb)
     print(f"{label:62s} OpenMC {a:.5f} +- {ea:.5f}  KEFF {b:.5f} +- {eb:.5f}  diff {(b - a) * 1e5:+6.0f} pcm  {(b - a) / sigma:+5.2f} sigma")
     return (b - a) / sigma
-
 
 def main():
     pick = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -79,6 +75,5 @@ def main():
         if pick in case[0]:
             worst = max(worst, abs(compare(*case)))
     print(f"largest deviation: {worst:.2f} sigma")
-
 
 main()

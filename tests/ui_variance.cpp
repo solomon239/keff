@@ -22,7 +22,6 @@ void wait(int ms) {
     loop.exec();
 }
 
-
 }
 
 int main(int argc, char** argv) {

@@ -3,7 +3,6 @@ import sys
 import h5py
 import numpy as np
 
-
 def tabulated(group, name, x, y):
     data = np.array([x, y], dtype=float)
     ds = group.create_dataset(name, data=data)
@@ -11,7 +10,6 @@ def tabulated(group, name, x, y):
     ds.attrs["breakpoints"] = np.array([len(x)], dtype=np.int32)
     ds.attrs["interpolation"] = np.array([2], dtype=np.int32)
     return ds
-
 
 def main():
     target = sys.argv[1]
@@ -64,6 +62,5 @@ def main():
         eo.attrs["interpolation"] = np.array([2, 2, 2], dtype=np.int32)
         eo.attrs["n_discrete_lines"] = np.array([0, 0, 0], dtype=np.int32)
         d.create_dataset("mu", data=np.array(mu_columns).T)
-
 
 main()

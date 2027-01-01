@@ -54,6 +54,7 @@ private:
     void addRecent(const QString& path);
     void exportSelection(bool assembly);
     void importParts();
+    void importGeometryFile(const QString& path);
     void openResults();
     void saveResults();
     void loadResultsFile(const QString& path);

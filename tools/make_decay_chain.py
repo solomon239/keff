@@ -5,7 +5,6 @@ PARENTS = """H3 C14 Na22 Na24 Al26 P32 Cl36 K40 Ar41 Sc46 Cr51 Mn54 Mn56 Fe55 Fe
 
 KEEP = ("photon", "neutron", "alpha")
 
-
 def main(src, dst):
     root = ET.parse(src).getroot()
     nuclides = {n.get("name"): n for n in root.findall("nuclide")}
@@ -31,7 +30,6 @@ def main(src, dst):
                 e.append(s)
     ET.indent(out)
     ET.ElementTree(out).write(dst, encoding="utf-8", xml_declaration=True)
-
 
 if __name__ == "__main__":
     main(sys.argv[1], sys.argv[2])

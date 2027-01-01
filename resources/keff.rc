@@ -3,8 +3,8 @@
 IDI_ICON1 ICON "keff.ico"
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 0,5,1,0
-PRODUCTVERSION 0,5,1,0
+FILEVERSION 0,6,0,0
+PRODUCTVERSION 0,6,0,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
 FILEOS VOS_NT_WINDOWS32
@@ -16,12 +16,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "Solomon Lim"
             VALUE "FileDescription", "KEFF Nuclear Monte Carlo"
-            VALUE "FileVersion", "0.5.1"
+            VALUE "FileVersion", "0.6.0"
             VALUE "InternalName", "keff"
             VALUE "OriginalFilename", "keff.exe"
             VALUE "LegalCopyright", "Copyright (C) Solomon Lim"
             VALUE "ProductName", "KEFF"
-            VALUE "ProductVersion", "0.5.1"
+            VALUE "ProductVersion", "0.6.0"
         END
     END
     BLOCK "VarFileInfo"

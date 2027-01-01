@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=KEFF
+GenericName=Nuclear Monte Carlo Transport
+Comment=Nuclear Monte Carlo transport code with a graphical model interface
+Exec=keff %F
+Icon=keff
+Terminal=false
+StartupNotify=true
+StartupWMClass=KEFF
+Categories=Science;Physics;Engineering;
+Keywords=nuclear;monte carlo;neutron;photon;reactor;criticality;transport;k-effective;
+MimeType=application/x-keff-simulation;application/x-keff-part;application/x-keff-assembly;application/x-keff-results;model/step;model/iges;model/stl;model/obj;model/3mf;model/gltf+json;model/gltf-binary;

@@ -14,10 +14,8 @@ DATA = os.environ.get("KEFF_TEST_DATA", "/tmp/nd/v71/h5_files")
 
 WATER = [("H1", 0.0668), ("O16", 0.0334)]
 
-
 def comp_string(components):
     return ",".join(f"{n}:{v}" for n, v in components)
-
 
 def run_keff(kind, **options):
     args = [P2_CASE, DATA, kind] + [f"{k}={v}" for k, v in options.items()]
@@ -46,13 +44,11 @@ def run_keff(kind, **options):
             result[parts[0]] = (float(parts[1]), float(parts[2]))
     return result
 
-
 def materials_xml(components, table):
     total = sum(v for _, v in components)
     nuc = "".join(f'    <nuclide name="{n}" ao="{v}"/>\n' for n, v in components)
     sab = f'    <sab name="{table}"/>\n' if table and table != "none" else ""
     return f'<?xml version="1.0"?>\n<materials>\n  <material id="1">\n    <density value="{total}" units="atom/b-cm"/>\n{nuc}{sab}  </material>\n</materials>\n'
-
 
 def run_openmc(directory, statepoint):
     env = dict(os.environ)
@@ -62,7 +58,6 @@ def run_openmc(directory, statepoint):
         print(proc.stdout[-700:], proc.stderr[-700:])
         sys.exit(1)
     return h5py.File(os.path.join(directory, statepoint), "r")
-
 
 def openmc_k(components, radius, table, particles, batches, inactive, survival, extra_settings=""):
     with tempfile.TemporaryDirectory() as d:
@@ -79,7 +74,6 @@ def openmc_k(components, radius, table, particles, batches, inactive, survival, 
             k = sp["k_combined"][:]
             return float(k[0]), float(k[1])
 
-
 def slab_geometry(half, thick):
     return (
         '<?xml version="1.0"?>\n<geometry>\n  <cell id="1" material="1" region="1 -2 3 -4 5 -6"/>\n'
@@ -87,7 +81,6 @@ def slab_geometry(half, thick):
         f'  <surface id="3" type="y-plane" coeffs="{-half}" boundary="vacuum"/>\n  <surface id="4" type="y-plane" coeffs="{half}" boundary="vacuum"/>\n'
         f'  <surface id="5" type="z-plane" coeffs="0" boundary="vacuum"/>\n  <surface id="6" type="z-plane" coeffs="{thick}" boundary="vacuum"/>\n</geometry>\n'
     )
-
 
 def openmc_slab(components, half, thick, energy, particles, batches, mesh, extra_settings="", extra_after=""):
     nx, ny, nz, lx, ly, lz, ux, uy, uz = mesh
@@ -114,12 +107,10 @@ def openmc_slab(components, half, thick, energy, particles, batches, mesh, extra
             sd = sd.reshape(nz, ny, nx)
             return [(float(mean[k, ny // 2, nx // 2]), float(sd[k, ny // 2, nx // 2])) for k in range(nz)]
 
-
 def report(label, a, ea, b, eb):
     sigma = math.hypot(ea, eb)
     print(f"{label:58s} A {a:.6g} +- {ea:.3g}  B {b:.6g} +- {eb:.3g}  diff {(b - a) / a * 100:+7.3f} %  {(b - a) / sigma:+5.2f} sigma", flush=True)
     return (b - a) / sigma
-
 
 def case_survival():
     comp = WATER + [("U235", 0.00012)]
@@ -143,7 +134,6 @@ def case_survival():
     report("k, OpenMC survival biasing vs OpenMC analog", a, ea, b, eb)
     print(f"largest deviation: {worst:.2f} sigma")
 
-
 def case_slab_agreement():
     thick, half, energy = float(os.environ.get("P2_THICK", 40)), 30.0, 14.0
     particles, batches = int(os.environ.get("P2_PARTICLES", 20000)), int(os.environ.get("P2_BATCHES", 40))
@@ -157,11 +147,9 @@ def case_slab_agreement():
         worst = max(worst, abs(report(f"slab analog flux, z bin {i}: OpenMC vs KEFF", a, ea, b, eb)))
     print(f"largest deviation: {worst:.2f} sigma")
 
-
 def fom(mean, err, seconds):
     rel = err / mean
     return 1.0 / (rel * rel * seconds)
-
 
 def case_slab_vr():
     thick, half, energy = float(os.environ.get("P2_THICK", 60)), 30.0, 14.0
@@ -178,7 +166,6 @@ def case_slab_vr():
         s = report(f"slab flux, z bin {i}: analog vs weight windows + survival", a, ea, b, eb)
         fa, fb = fom(a, ea, analog["seconds"]) if ea > 0 else float("nan"), fom(b, eb, vr["seconds"]) if eb > 0 else float("nan")
         print(f"      figure of merit analog {fa:.4g} VR {fb:.4g} ratio {fb / fa if fa == fa and fa > 0 else float('nan'):.3g}", flush=True)
-
 
 def case_ww_fixed():
     thick, half, energy = 60.0, 30.0, 14.0
@@ -207,7 +194,6 @@ def case_ww_fixed():
             worst_ww = max(worst_ww, abs(report(f"surface checkpoint {surf}, z bin {i}: OpenMC WW vs KEFF WW", a, ea, b, eb)))
             worst_an = max(worst_an, abs((b - c) / math.hypot(eb, ec)))
         print(f"surface checkpoint {surf}: largest |sigma| OpenMC WW vs KEFF WW {worst_ww:.2f}; KEFF WW vs OpenMC analog {worst_an:.2f}", flush=True)
-
 
 def openmc_slab_photons(components, half, thick, energy, particles, batches, mesh):
     nx, ny, nz, lx, ly, lz, ux, uy, uz = mesh
@@ -239,7 +225,6 @@ def openmc_slab_photons(components, half, thick, energy, particles, batches, mes
                 out[name] = [(float(m[k, ny // 2, nx // 2]), float(sd[k, ny // 2, nx // 2])) for k in range(nz)]
         return out
 
-
 def case_photons():
     thick, half, energy = float(os.environ.get("P2_THICK", 30)), 30.0, 14.0
     particles, batches = int(os.environ.get("P2_PARTICLES", 20000)), int(os.environ.get("P2_BATCHES", 40))
@@ -256,20 +241,16 @@ def case_photons():
             worst = max(worst, abs(report(f"{name}, z bin {i}: OpenMC vs KEFF", a, ea, b, eb)))
         print(f"{name}: largest |sigma| {worst:.2f}; sum OpenMC {sum(x[0] for x in o[name]):.6g} KEFF {sum(x[0] for x in ka):.6g}", flush=True)
 
-
 LEU = [("H1", 0.045), ("O16", 0.0335), ("U235", 0.0007), ("U238", 0.0158)]
 HEU = [("U235", 0.045), ("U238", 0.0025)]
 DILUTE = WATER + [("U235", 0.00012)]
 
-
 def temperature_settings(temp, method, tolerance=10.0):
     return f"  <temperature_default>{temp}</temperature_default>\n  <temperature_method>{method}</temperature_method>\n  <temperature_tolerance>{tolerance}</temperature_tolerance>\n"
-
 
 def keff_k(comp, radius, table, particles, batches, inactive, seed, **extra):
     r = run_keff("k", composition=comp_string(comp), density=sum(v for _, v in comp), radius=radius, thermal=table, particles=particles, batches=batches, inactive=inactive, seed=seed, **extra)
     return r["kcombined"]
-
 
 def case_temperature():
     particles, batches, inactive = 10000, 150, 40
@@ -288,7 +269,6 @@ def case_temperature():
         worst = max(worst, abs(report(f"k {label}", a, ea, b, eb)))
     print(f"worst |sigma| {worst:.2f}")
 
-
 def case_temperature_span():
     particles, batches, inactive = 10000, 150, 40
     for temp in (294, 450, 600, 750, 900, 1200):
@@ -296,9 +276,7 @@ def case_temperature_span():
             b, eb = keff_k(comp, radius, table, particles, batches, inactive, 31, temp=temp, tempmethod="interpolation")
             print(f"keff {tag} T={temp} K  k {b:.5f} +- {eb:.5f}", flush=True)
 
-
 DBRC_SETTINGS = "  <resonance_scattering>\n    <enable>true</enable>\n    <method>dbrc</method>\n    <energy_min>0.01</energy_min>\n    <energy_max>1000.0</energy_max>\n    <nuclides>U238</nuclides>\n  </resonance_scattering>\n"
-
 
 def case_dbrc():
     particles, batches, inactive = 20000, 200, 50
@@ -320,7 +298,6 @@ def case_dbrc():
             print(f"   {code} {temp} K: DBRC effect {(b - a) * 1e5:+.0f} pcm +- {math.hypot(ea, eb) * 1e5:.0f} pcm", flush=True)
     print(f"worst |sigma| {worst:.2f}")
 
-
 def case_urr():
     particles, batches, inactive = 20000, 150, 40
     comp = [("H1", 0.012), ("O16", 0.0335), ("U235", 0.001), ("U238", 0.0158)]
@@ -330,7 +307,6 @@ def case_urr():
     a, ea = openmc_k(comp, 30.0, "c_H_in_H2O", particles, batches, inactive, 0)
     b, eb = keff_k(comp, 30.0, "c_H_in_H2O", particles, batches, inactive, 51)
     report("k low-moderation UO2-water, URR on: OpenMC vs KEFF", a, ea, b, eb)
-
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "survival"

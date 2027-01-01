@@ -186,6 +186,12 @@ void PropertiesPanel::updateSummaries(const Body& b) {
         QStringList parts;
         const auto& specs = primitives::paramSpecs(b.primitive);
         for (std::size_t i = 0; i < specs.size(); ++i) parts << number(LengthUnits::instance().show(b.params[i]));
+        if (b.primitive == PrimitiveKind::Mesh) {
+            const Vec3 size = scene::localBoundsOf(b).size();
+            parts.clear();
+            if (b.geometry)
+                for (int i = 0; i < 3; ++i) parts << number(LengthUnits::instance().show(size[i]));
+        }
         geometrySection_->setSummary(parts.join(QStringLiteral(" × ")) + QStringLiteral(" ") + LengthUnits::instance().symbol());
     }
     const Vec3 base = scene::basePosition(scene::worldBounds(b, Affine{}));
@@ -258,7 +264,8 @@ void PropertiesPanel::refresh() {
             const auto& specs = primitives::paramSpecs(b->primitive);
             const int id = b->id;
             for (std::size_t i = 0; i < specs.size(); ++i) {
-                auto* spin = makeSpin(specs[i].minimum, 1e6, 4, QStringLiteral("cm"));
+                const bool factor = b->primitive == PrimitiveKind::Mesh;
+                auto* spin = factor ? makeSpin(0.0001, 1e6, 4, QString()) : makeSpin(specs[i].minimum, 1e6, 4, QStringLiteral("cm"));
                 geometryGrid_->addRow(specs[i].label, spin);
                 paramSpins_.append(spin);
                 connect(spin, qOverload<double>(&QDoubleSpinBox::valueChanged), this, [this, i, id](double v) {

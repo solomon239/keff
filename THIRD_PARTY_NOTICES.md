@@ -44,7 +44,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## Nuclear cross-section data
 
-KEFF does not contain cross-section data. It reads an OpenMC-format library, for example ENDF/B-VII.1 or ENDF/B-VIII.0, that the user supplies. The library is governed by its own licence and terms of use. When the installer is built with the `-NuclearData` option, the library is copied without modification into the `data` folder of the installation directory, and its terms accompany it. ENDF/B evaluations, produced by the US National Nuclear Data Center at Brookhaven National Laboratory and the Cross Section Evaluation Working Group, are works of the United States government and are distributed without copyright restriction; the README and release notes of the library are retained with it. JEFF evaluations (OECD Nuclear Energy Agency Data Bank) and JENDL evaluations (Japan Atomic Energy Agency) are distributed under their own terms, which govern any bundling or redistribution. The HDF5 conversions provided by the OpenMC project are derived works of the underlying evaluations and carry the same terms.
+KEFF does not contain cross-section data. It reads an OpenMC-format library, for example ENDF/B-VII.1 or ENDF/B-VIII.0, that the user supplies. The library is governed by its own licence and terms of use. When the Windows installer is built with the `-NuclearData` option, the library is copied without modification into the `data` folder of the installation directory, and its terms accompany it. In the same way, the macOS Alpha disk image contains the library unmodified in `KEFF.app/Contents/Resources/data`, and its terms accompany it. ENDF/B evaluations, produced by the US National Nuclear Data Center at Brookhaven National Laboratory and the Cross Section Evaluation Working Group, are works of the United States government and are distributed without copyright restriction; the README and release notes of the library are retained with it. JEFF evaluations (OECD Nuclear Energy Agency Data Bank) and JENDL evaluations (Japan Atomic Energy Agency) are distributed under their own terms, which govern any bundling or redistribution. The HDF5 conversions provided by the OpenMC project are derived works of the underlying evaluations and carry the same terms.
 
 ## ICRP dose coefficients
 
@@ -64,12 +64,26 @@ The files `reactions_alpha.json` and `reactions_proton.json` in `resources/data/
 
 ## HDF5
 
-KEFF links the HDF5 C library of The HDF Group, which is distributed under a BSD-style licence (https://github.com/HDFGroup/hdf5/blob/develop/COPYING). The Windows packages include the HDF5 runtime built by vcpkg together with its zlib dependency, which is distributed under the zlib licence.
+KEFF links the HDF5 C library of The HDF Group, which is distributed under a BSD-style licence (https://github.com/HDFGroup/hdf5/blob/develop/COPYING). The Windows packages include the HDF5 runtime built by vcpkg together with its zlib dependency, which is distributed under the zlib licence. The macOS packages link HDF5, built from the unmodified source release, statically; zlib is the system library of macOS.
+
+## Open CASCADE Technology
+
+STEP, IGES and BREP import uses Open CASCADE Technology (https://dev.opencascade.org), distributed under the GNU Lesser General Public License version 2.1 with the Open CASCADE exception. The library is used without modification. Its source code is available from the Open CASCADE project. It is linked either as shared libraries or statically, depending on the package; the complete source of KEFF is available, so that a package can be relinked against a modified version of the library.
+
+## zlib
+
+3MF import and project-file compression use zlib (https://zlib.net), distributed under the zlib license.
 
 ## Qt
 
-The user interface is built with the Qt 6 toolkit and links the Qt libraries dynamically. Qt is distributed under the GNU Lesser General Public License version 3 and other licences (https://www.qt.io/licensing). The Qt libraries are used unmodified as separate dynamic libraries, and the corresponding source code is available from the Qt Project.
+The user interface is built with the Qt 6 toolkit and links the Qt libraries dynamically. Qt is distributed under the GNU Lesser General Public License version 3 and other licences (https://www.qt.io/licensing). The Qt libraries are used unmodified as separate dynamic libraries (frameworks in `KEFF.app/Contents/Frameworks` on macOS), and the corresponding source code is available from the Qt Project.
 
 ## Microsoft runtime
 
 The packages include the Visual C++ runtime and OpenMP libraries, which are redistributed under the Visual Studio redistribution terms.
+
+## LLVM OpenMP runtime (macOS)
+
+The macOS packages include the Open CASCADE Technology 8.0.1 libraries, built from the unmodified source release, with the license texts in `KEFF.app/Contents/Resources`.
+
+The macOS packages include `libomp.dylib`, the OpenMP runtime of the LLVM project, built from the unmodified LLVM 20.1.8 source release. It is distributed under the Apache License 2.0 with LLVM Exceptions (https://llvm.org/LICENSE.txt).

@@ -103,6 +103,9 @@ void NuclearLibrary::autoDetect() {
     candidates << qEnvironmentVariable("OPENMC_CROSS_SECTIONS");
     const QString app = QCoreApplication::applicationDirPath();
     candidates << app + QStringLiteral("/data") << app + QStringLiteral("/../data");
+#ifdef Q_OS_MACOS
+    candidates << app + QStringLiteral("/../Resources/data");
+#endif
     for (const QString& candidate : candidates) {
         if (candidate.isEmpty()) continue;
         if (load(candidate)) {

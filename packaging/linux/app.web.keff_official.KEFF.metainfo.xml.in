@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>app.web.keff_official.KEFF</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>KEFF</name>
+  <summary>Nuclear Monte Carlo transport with a graphical model editor</summary>
+  <developer id="app.web.keff_official">
+    <name>Solomon Lim</name>
+  </developer>
+  <description>
+    <p>
+      KEFF is a nuclear Monte Carlo transport code for neutrons, photons and charged particles with a
+      graphical model interface. It combines a CAD-style geometry editor, a material editor, a
+      continuous-energy transport engine, a results viewer, guided tutorials and an interactive cutaway
+      model of an integral pressurized water reactor.
+    </p>
+    <p>
+      The program reads nuclear cross-section libraries in the OpenMC HDF5 format, which are obtained separately.
+    </p>
+  </description>
+  <launchable type="desktop-id">keff.desktop</launchable>
+  <url type="homepage">https://keff-official.web.app</url>
+  <provides>
+    <binary>keff</binary>
+    <mediatype>application/x-keff-simulation</mediatype>
+    <mediatype>application/x-keff-part</mediatype>
+    <mediatype>application/x-keff-assembly</mediatype>
+    <mediatype>application/x-keff-results</mediatype>
+  </provides>
+  <categories>
+    <category>Science</category>
+    <category>Physics</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@KEFF_VERSION@" date="@KEFF_RELEASE_DATE@"/>
+  </releases>
+</component>

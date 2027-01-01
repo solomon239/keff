@@ -254,7 +254,6 @@ double ionStoppingPower(const IonTables& t, int z, double massEv, double kinetic
     return q * q * correction * interpolateLogLog(t.energy, t.sProton, tp);
 }
 
-
 double ionScreening(int zProjectile, int zTarget, double mom2, double invBeta2) {
     const double a0 = kMassElectronEv / 0.88534;
     const double alpha2 = kFineStructure * kFineStructure;

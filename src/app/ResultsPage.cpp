@@ -729,7 +729,6 @@ void ResultsPage::updateSlice() {
     refreshSliceReadout();
 }
 
-
 void ResultsPage::updateCutaway() {
     const auto r = doc_->results();
     const bool haveData = r && !r->tallies.empty() && cutTally_->currentIndex() >= 0;

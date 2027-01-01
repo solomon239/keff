@@ -3,16 +3,13 @@ import json
 import struct
 import sys
 
-
 def load(path):
     with open(path) as handle:
         return json.load(handle)
 
-
 def array(text):
     raw = base64.b64decode(text)
     return struct.unpack("<%dd" % (len(raw) // 8), raw)
-
 
 def tally(results, name, particle=None):
     for t in results["tallies"]:
@@ -20,10 +17,8 @@ def tally(results, name, particle=None):
             return t
     raise KeyError(name)
 
-
 def fields(t):
     return array(t["mean"]), array(t["stdev"])
-
 
 def voxel_index(t, point):
     n = (t["nx"], t["ny"], t["nz"])
@@ -34,11 +29,9 @@ def voxel_index(t, point):
         idx.append(min(max(i, 0), n[axis] - 1))
     return (idx[0] * n[1] + idx[1]) * n[2] + idx[2]
 
-
 def layer_size(t):
     slots = t["ne"] + 1 if t["ne"] > 1 else 1
     return t["nx"] * t["ny"] * t["nz"] * slots
-
 
 def value_at(t, point, layer=0, slot=0):
     mean, sd = fields(t)
@@ -46,7 +39,6 @@ def value_at(t, point, layer=0, slot=0):
     base = layer * layer_size(t) + slot * voxels
     i = base + voxel_index(t, point)
     return mean[i], sd[i]
-
 
 def integral(t, layer=0, slot=0):
     mean, sd = fields(t)
@@ -58,7 +50,6 @@ def integral(t, layer=0, slot=0):
     total = sum(mean[base:base + voxels]) * volume
     var = sum(s * s for s in sd[base:base + voxels]) * volume * volume
     return total, var ** 0.5
-
 
 if __name__ == "__main__":
     r = load(sys.argv[1])

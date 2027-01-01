@@ -9,7 +9,6 @@ import numpy as np
 _version = im.version
 im.version = lambda name: "0.0" if name == "openmc" else _version(name)
 
-
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("nuclide_file")
@@ -42,7 +41,6 @@ def main():
         ds = tg.create_dataset("xs", data=elastic)
         ds.attrs["threshold_idx"] = 0
     print(args.nuclide, "0K proxy", n, "points, elastic max", elastic.max())
-
 
 if __name__ == "__main__":
     main()

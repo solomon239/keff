@@ -19,7 +19,8 @@ enum class PrimitiveKind {
     Hemisphere,
     Pyramid,
     HexagonalPrism,
-    Tube
+    Tube,
+    Mesh
 };
 
 constexpr int kPrimitiveKindCount = 9;

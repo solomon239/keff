@@ -10,7 +10,6 @@ OPENMC = os.environ.get("OPENMC_EXE", "/tmp/openmc/build/bin/openmc")
 TIME_CASE = os.environ.get("KEFF_TIME_CASE", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build", "time_case"))
 DATA = os.environ.get("KEFF_TEST_DATA", "/tmp/nd/v71/h5_files")
 
-
 def openmc_run(components, density, half, table, energy, particle, t_end, bins, pulse_end, particles, batches):
     with tempfile.TemporaryDirectory() as d:
         nuc = "".join(f'    <nuclide name="{n}" ao="{v}"/>\n' for n, v in components)
@@ -54,7 +53,6 @@ def openmc_run(components, density, half, table, energy, particle, t_end, bins, 
                     out[name].append((m, math.sqrt(max(r[k][1] / n - m * m, 0.0) / (n - 1))))
         return out
 
-
 def keff_run(components, density, half, table, energy, particle, t_end, bins, pulse_end, particles, runs):
     composition = ",".join(f"{n}:{v}" for n, v in components)
     cmd = [TIME_CASE, DATA, composition, str(density), str(half), table, str(energy), str(particles), str(runs), str(t_end), str(bins), str(pulse_end), particle]
@@ -67,7 +65,6 @@ def keff_run(components, density, half, table, energy, particle, t_end, bins, pu
         name, k, m, e = line.split()
         res[name].append((float(m), float(e)))
     return res
-
 
 def compare(label, components, density, half, table, energy, particle, t_end, bins, pulse_end, omc_particles=20000, omc_batches=20, keff_particles=20000, keff_runs=20):
     ref = openmc_run(components, density, half, table, energy, particle, t_end, bins, pulse_end, omc_particles, omc_batches)
@@ -87,7 +84,6 @@ def compare(label, components, density, half, table, energy, particle, t_end, bi
             print(f"  {k:4d} {a:12.5g} +- {ea:7.2g} {b:12.5g} +- {eb:7.2g} {z:11.2f}")
     print(f"  largest deviation {worst:.2f} sigma")
     return worst
-
 
 def main():
     water = [("H1", 0.0668), ("O16", 0.0334)]
@@ -111,6 +107,5 @@ def main():
         if pick in c[0]:
             worst = max(worst, compare(*c[:-1], **c[-1]))
     print(f"\nlargest deviation over all cases: {worst:.2f} sigma")
-
 
 main()

@@ -17,6 +17,9 @@ struct LeafInstance {
 namespace scene {
 
 std::shared_ptr<const Mesh> meshFor(PrimitiveKind kind, const ParamArray& params);
+std::shared_ptr<const Mesh> meshFor(const Body& body);
+double heightOf(const Body& body);
+Aabb localBoundsOf(const Body& body);
 Vec3 pivotOf(const Body& body);
 Affine localAffine(const Body& body);
 Affine motionAffine(const Body& body, double time);

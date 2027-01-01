@@ -188,6 +188,12 @@ CheckResult runCheck(const Project& project, const ProgressCallback& progress, c
             }
             for (const LeafInstance& leaf : leaves) {
                 if (leaf.body->kind != BodyKind::Primitive) continue;
+                if (leaf.body->primitive == PrimitiveKind::Mesh) {
+                    if (!leaf.body->geometry)
+                        add(result, Severity::Error, QStringLiteral("%1: the imported geometry is missing or damaged. Import the file again.").arg(leaf.body->name), b.id);
+                    else if (!leaf.body->geometry->closed())
+                        add(result, Severity::Error, QStringLiteral("%1: the imported surface is not watertight, so it does not enclose a volume. Repair it in the CAD program (close gaps, remove duplicate faces) and import it again.").arg(leaf.body->name), b.id);
+                }
                 const ParamArray& p = leaf.body->params;
                 const auto& specs = primitives::paramSpecs(leaf.body->primitive);
                 for (std::size_t i = 0; i < specs.size(); ++i)
@@ -228,6 +234,7 @@ CheckResult runCheck(const Project& project, const ProgressCallback& progress, c
         const Body* body;
         Region region;
         Aabb bounds;
+        bool tessellated;
     };
     QSet<QString> reported;
     for (std::size_t ti = 0; ti < times.size(); ++ti) {
@@ -237,7 +244,11 @@ CheckResult runCheck(const Project& project, const ProgressCallback& progress, c
             const Affine pose = scene::motionAffine(b, times[ti]);
             Region region;
             if (!scene::compileRegion(b, pose, &region)) continue;
-            entries.push_back({&b, std::move(region), scene::worldBounds(b, pose)});
+            std::vector<LeafInstance> leaves;
+            scene::collectLeaves(b, pose, leaves);
+            bool tessellated = false;
+            for (const LeafInstance& leaf : leaves) tessellated |= leaf.body->kind == BodyKind::Primitive && leaf.body->primitive == PrimitiveKind::Mesh;
+            entries.push_back({&b, std::move(region), scene::worldBounds(b, pose), tessellated});
         }
         const std::size_t pairs = entries.size() * (entries.size() > 0 ? entries.size() - 1 : 0) / 2;
         std::size_t done = 0;
@@ -265,6 +276,15 @@ CheckResult runCheck(const Project& project, const ProgressCallback& progress, c
                 const double volume = boxVolume * hits / samples;
                 QString when;
                 if (times.size() > 1) when = QStringLiteral(" at t = %1 s").arg(times[ti], 0, 'g', 5);
+                if ((entries[i].tessellated || entries[j].tessellated) && hits < samples / 200) {
+                    add(result, Severity::Warning,
+                        QStringLiteral("%1 and %2 overlap slightly (about %3 cm³%4). If they only touch in the CAD model this comes from tessellation; the body listed first takes the shared volume.")
+                            .arg(entries[i].body->name, entries[j].body->name)
+                            .arg(volume, 0, 'g', 3)
+                            .arg(when),
+                        entries[i].body->id);
+                    continue;
+                }
                 add(result, Severity::Error,
                     QStringLiteral("%1 and %2 overlap by about %3 cm³%4. Reposition one body or use a Hole to remove the overlap.")
                         .arg(entries[i].body->name, entries[j].body->name)
